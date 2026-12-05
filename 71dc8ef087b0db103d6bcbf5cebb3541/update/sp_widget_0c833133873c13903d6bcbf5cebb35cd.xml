@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller=function() {
+  /* widget controller */
+  var c = this;
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Copy of SkillSync Header</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  // 1. Setup defaults
+  data.isStudent = false;
+  data.isOrgHead = false;
+  data.userName = gs.getUserDisplayName();
+  data.userInitials = '';
+
+  // 2. Check Roles
+  // We check both the scoped role and the global role just in case
+  data.isStudent = gs.hasRole('x_2311790_skills_0.student') || gs.hasRole('student');
+  data.isOrgHead = gs.hasRole('x_2311790_skills_0.org_head') || gs.hasRole('org_head') || gs.hasRole('admin');
+
+  // 3. Get Initials for the Avatar Icon
+  var name = data.userName;
+  if (name) {
+      var parts = name.split(' ');
+      var initials = parts[0].charAt(0).toUpperCase();
+      if (parts.length > 1) {
+          initials += parts[parts.length - 1].charAt(0).toUpperCase();
+      }
+      data.userInitials = initials;
+  }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 16:12:23</sys_created_on>
+        <sys_id>0c833133873c13903d6bcbf5cebb35cd</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Copy of SkillSync Header</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_0c833133873c13903d6bcbf5cebb35cd</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 16:12:52</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <header style="background: var(--ss-surface); border-bottom: 1px solid var(--ss-neutral-200); padding: 0 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; height: 64px; max-width: 1200px; margin: 0 auto;">
+      
+      <!-- Logo -->
+      <a href="/skillsync" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+        <span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: var(--ss-primary-bg); color: var(--ss-primary); border-radius: 8px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 512 419.116">
+            <path d="M16.991,419.116A16.989,16.989,0,0,1,0,402.125V16.991A16.989,16.989,0,0,1,16.991,0H146.124a17,17,0,0,1,10.342,3.513L227.217,57.77H437.805A16.989,16.989,0,0,1,454.8,74.761v53.244h40.213A16.992,16.992,0,0,1,511.6,148.657L454.966,405.222a17,17,0,0,1-16.6,13.332H410.053v.562ZM63.06,384.573H424.722L473.86,161.988H112.2Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="ss-h4" style="margin: 0; color: var(--ss-neutral-900);">SkillSync</span>
+      </a>
+
+      <!-- Navigation -->
+      <nav style="display: flex; gap: 16px; align-items: center;">
+        <!-- Everyone sees this -->
+        <a href="/skillsync?id=internship_list" class="ss-btn ss-btn--ghost">Internships</a>
+        
+        <!-- Only Students see this -->
+        <a href="/skillsync?id=student_resume_upload" class="ss-btn ss-btn--ghost" ng-if="data.isStudent">Upload Resume</a>
+        
+        <!-- Only Org Heads see this -->
+        <a href="/skillsync?id=internship_posting_upload" class="ss-btn ss-btn--primary" ng-if="data.isOrgHead">Post Internship</a>
+      </nav>
+
+      <!-- Optional: User Avatar (right side) -->
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="ss-avatar ss-avatar--sm" title="{{data.userName}}">{{ data.userInitials }}</span>
+      </div>
+
+    </div>
+  </header>
+</div>]]></template>
+    </sp_widget>
+</record_update>

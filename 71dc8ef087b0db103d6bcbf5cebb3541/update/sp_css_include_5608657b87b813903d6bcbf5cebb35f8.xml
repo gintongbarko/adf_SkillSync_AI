@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_css_include">
+    <sp_css_include action="INSERT_OR_UPDATE">
+        <lazy_load>false</lazy_load>
+        <name>Skillsync Global Theme</name>
+        <rtl_css_file_url/>
+        <source>local</source>
+        <sp_css display_value="Skillsync Global Theme">16e7657b87b813903d6bcbf5cebb3581</sp_css>
+        <sys_class_name>sp_css_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 15:22:18</sys_created_on>
+        <sys_id>5608657b87b813903d6bcbf5cebb35f8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Skillsync Global Theme</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_css_include_5608657b87b813903d6bcbf5cebb35f8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 15:22:18</sys_updated_on>
+        <url/>
+    </sp_css_include>
+</record_update>

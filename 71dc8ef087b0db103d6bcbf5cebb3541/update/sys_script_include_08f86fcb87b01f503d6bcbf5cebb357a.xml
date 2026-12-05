@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.InternshipMatcher_Alt</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>InternshipMatcher_Alt</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var InternshipMatcher_Alt = Class.create();
+InternshipMatcher_Alt.prototype = {
+    initialize: function () {
+        this.studentTable = 'x_2311790_skills_0_student_profile';
+        this.postingTable = 'x_2311790_skills_0_internship_posting';
+        this.topNProperty = 'x_2311790_skills_0.matching_top_n';
+        this.defaultTopN = 5;
+    },
+
+    findMatches: function (studentSysId) {
+        var profile = new GlideRecord(this.studentTable);
+        if (!profile.get(studentSysId)) return [];
+
+        var student = this._parseVector(profile.getValue('u_embedding'));
+        if (!student) {
+            gs.warn('InternshipMatcher_Alt: missing or invalid embedding for student ' + studentSysId);
+            return [];
+        }
+
+        var matches = [];
+        var skipped = 0;
+        var gr = new GlideRecord(this.postingTable);
+        gr.addQuery('u_status', 'open');
+        gr.addNotNullQuery('u_embedding');
+        gr.query();
+
+        while (gr.next()) {
+            var posting = this._parseVector(gr.getValue('u_embedding'));
+            if (!posting || posting.length !== student.length) {
+                skipped++;
+                continue;
+            }
+
+            var score = this._cosine(student, posting);
+
+            matches.push({
+                internship_id: gr.getUniqueValue(),
+                title: gr.getValue('u_title'),
+                score: score // unrounded, used for ranking
+            });
+        }
+
+        if (skipped > 0) {
+            gs.warn('InternshipMatcher: skipped ' + skipped + ' posting(s) with invalid or mismatched embeddings');
+        }
+
+        // Rank on full precision; sys_id makes exact ties deterministic
+        matches.sort(function (a, b) {
+            if (b.score !== a.score) return b.score - a.score;
+            if (a.internship_id === b.internship_id) return 0;
+            return a.internship_id < b.internship_id ? -1 : 1;
+        });
+
+        // Round only for output (1 decimal place)
+        return matches.slice(0, this._getTopN()).map(function (m) {
+            return {
+                internship_id: m.internship_id,
+                title: m.title,
+                percentage: Math.round(Math.max(0, Math.min(1, m.score)) * 1000) / 10
+            };
+        });
+    },
+
+    // Returns { values: unit vector, length: n }, or null if unusable
+    _parseVector: function (raw) {
+        if (!raw) return null;
+
+        var arr;
+        try {
+            arr = JSON.parse(raw);
+        } catch (e) {
+            return null;
+        }
+        if (Object.prototype.toString.call(arr) !== '[object Array]' || arr.length === 0) return null;
+
+        var i;
+        var maxAbs = 0;
+        for (i = 0; i < arr.length; i++) {
+            if (typeof arr[i] !== 'number' || !isFinite(arr[i])) return null;
+            maxAbs = Math.max(maxAbs, Math.abs(arr[i]));
+        }
+        if (maxAbs === 0) return null; // a zero vector has no direction
+
+        // Scale by the largest value first to avoid overflow/underflow
+        var values = [];
+        var sumSq = 0;
+        for (i = 0; i < arr.length; i++) {
+            values[i] = arr[i] / maxAbs;
+            sumSq += values[i] * values[i];
+        }
+        var norm = Math.sqrt(sumSq);
+        for (i = 0; i < values.length; i++) {
+            values[i] /= norm;
+        }
+
+        return { values: values, length: values.length };
+    },
+
+    // Both inputs are unit vectors, so their dot product is the cosine similarity
+    _cosine: function (a, b) {
+        var dot = 0;
+        for (var i = 0; i < a.length; i++) {
+            dot += a.values[i] * b.values[i];
+        }
+        return Math.max(-1, Math.min(1, dot)); // remove floating-point drift
+    },
+
+    _getTopN: function () {
+        var n = parseInt(gs.getProperty(this.topNProperty, String(this.defaultTopN)), 10);
+        return n > 0 ? n : this.defaultTopN;
+    },
+
+    type: 'InternshipMatcher_Alt'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 16:50:40</sys_created_on>
+        <sys_id>08f86fcb87b01f503d6bcbf5cebb357a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>InternshipMatcher_Alt</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_08f86fcb87b01f503d6bcbf5cebb357a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 16:50:40</sys_updated_on>
+    </sys_script_include>
+</record_update>

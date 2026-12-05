@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_theme">
+    <sp_theme action="INSERT_OR_UPDATE">
+        <css_variables>/* 1. Kill Default ServiceNow UI */&#13;
+.navbar, .sp-header, .sp-footer, .sp-navbar, .header-wrapper, .footer-wrapper {&#13;
+  display: none !important;&#13;
+}&#13;
+&#13;
+/* 2. Pure White Canvas */&#13;
+body, html, .sp-page-root, .sp-page-layout, .sp-container {&#13;
+  background-color: #f4f7f6 !important;&#13;
+  margin: 0 !important;&#13;
+  padding: 0 !important;&#13;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;&#13;
+}&#13;
+&#13;
+/* 3. Main App Wrapper */&#13;
+.skillsync-app-wrapper {&#13;
+  display: flex;&#13;
+  height: 100vh;&#13;
+  width: 100vw;&#13;
+  overflow: hidden;&#13;
+}&#13;
+&#13;
+/* 4. Left Sidebar Column */&#13;
+.skillsync-col-left {&#13;
+  width: 300px;&#13;
+  flex-shrink: 0;&#13;
+  height: 100vh;&#13;
+  background: #151A2D;&#13;
+  border-right: 1px solid #e0e0e0;&#13;
+}&#13;
+&#13;
+/* 5. Right Content Column */&#13;
+.skillsync-col-right {&#13;
+  flex-grow: 1;&#13;
+  height: 100vh;&#13;
+  overflow-y: auto;&#13;
+  padding: 40px;&#13;
+}</css_variables>
+        <footer/>
+        <footer_fixed>false</footer_fixed>
+        <header/>
+        <icon/>
+        <logo/>
+        <logo_alt_text/>
+        <matching_now_experience_theme/>
+        <name>Skillsync Theme</name>
+        <navbar_fixed>false</navbar_fixed>
+        <sys_class_name>sp_theme</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 17:22:20</sys_created_on>
+        <sys_id>cc307bcb87f01f503d6bcbf5cebb359e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Skillsync Theme</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_theme_cc307bcb87f01f503d6bcbf5cebb359e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 17:22:20</sys_updated_on>
+        <turn_off_scss_compilation>false</turn_off_scss_compilation>
+    </sp_theme>
+    <sys_translated_text action="delete_multiple" query="documentkey=cc307bcb87f01f503d6bcbf5cebb359e"/>
+</record_update>

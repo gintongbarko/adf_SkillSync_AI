@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.CloudflareCaller</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>CloudflareCaller</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var CloudflareCaller = Class.create();
+
+CloudflareCaller.prototype = {
+    initialize: function () {
+        this.model = '@cf/baai/bge-small-en-v1.5';
+        this.accountId = gs.getProperty('x_2311790_skills_0.cloudflare_account_id');
+        this.apiToken = gs.getProperty('x_2311790_skills_0.cloudflare_api_token');
+    },
+
+    /**
+     * Generates an embedding for any string of text.
+     * @param {string} text - The text to embed.
+     * @returns {Array|null} The embedding array, or null if it fails.
+     */
+    getEmbedding: function (text) {
+        try {
+            if (!this.accountId || !this.apiToken) {
+                return this._logError('Missing Cloudflare configuration.');
+            }
+            if (!text || text.trim() === '') {
+                return this._logError('Input text is empty.');
+            }
+
+            var request = new sn_ws.RESTMessageV2();
+            request.setEndpoint(
+                'https://api.cloudflare.com/client/v4/accounts/' +
+                this.accountId + '/ai/v1/embeddings'
+            );
+            request.setHttpMethod('POST');
+            request.setRequestHeader('Authorization', 'Bearer ' + this.apiToken);
+            request.setRequestHeader('Content-Type', 'application/json');
+            request.setRequestBody(JSON.stringify({
+                model: this.model,
+                input: text
+            }));
+
+            var response = request.execute();
+            var status = response.getStatusCode();
+            var body = response.getBody();
+
+            if (status < 200 || status >= 300 || !body) {
+                return this._logError(
+                    'Request failed. HTTP ' + status +
+                    ' | Body: ' + String(body).substring(0, 1000)
+                );
+            }
+
+            var result = JSON.parse(body);
+            if (!result.data || !result.data.length || !result.data[0].embedding) {
+                return this._logError('No embedding returned.');
+            }
+
+            return result.data[0].embedding;
+
+        } catch (ex) {
+            return this._logError('Exception: ' + (ex.message || ex));
+        }
+    },
+
+    _logError: function (message) {
+        gs.error('CloudflareCaller: ' + message);
+        return null;
+    },
+
+    type: 'CloudflareCaller'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:44:22</sys_created_on>
+        <sys_id>2cd997cf87301f503d6bcbf5cebb35f4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>CloudflareCaller</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_2cd997cf87301f503d6bcbf5cebb35f4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 15:44:22</sys_updated_on>
+    </sys_script_include>
+</record_update>

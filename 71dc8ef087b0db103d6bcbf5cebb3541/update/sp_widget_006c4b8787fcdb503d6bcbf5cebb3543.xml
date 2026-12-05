@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, $rootScope, spUtil) {
+  var c = this;
+
+  // Standard initialization
+  c.form = c.data.form || {
+    sys_id: '',
+    u_title: '',
+    u_description: '',
+    u_required_skills: ''
+  };
+
+  c.isUploading = false;
+  c.uiError = '';
+
+  c.saveInternship = function() {
+    if (c.isUploading) return;
+
+    if (!c.form.u_title || c.form.u_title.trim() === '') {
+      c.uiError = 'Title is required.';
+      spUtil.addErrorMessage(c.uiError);
+      return;
+    }
+
+    c.isUploading = true;
+    c.uiError = '';
+
+    // Use c.server.get() exactly like the resume flow
+    c.server.get({
+      action: 'save',
+      sys_id: '', // Force insert
+      u_title: c.form.u_title,
+      u_description: c.form.u_description,
+      u_required_skills: c.form.u_required_skills
+    }).then(function(res) {
+      c.isUploading = false;
+
+      // Safely check for data
+      if (!res || !res.data) {
+        c.uiError = 'Server error. Please check the System Logs.';
+        spUtil.addErrorMessage(c.uiError);
+        return;
+      }
+
+      if (res.data.error) {
+        c.uiError = res.data.error;
+        spUtil.addErrorMessage(c.uiError);
+        return;
+      }
+
+      // Success - clear form
+      c.form = {
+        sys_id: '',
+        u_title: '',
+        u_description: '',
+        u_required_skills: ''
+      };
+
+      spUtil.addInfoMessage('Internship created successfully!');
+      $rootScope.$broadcast('skillsync.internship.updated');
+
+    }).catch(function(err) {
+      c.isUploading = false;
+      c.uiError = 'Failed to save internship. Please try again.';
+      spUtil.addErrorMessage(c.uiError);
+      console.error("Network/Server Error:", err);
+    });
+  };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>upload_internship_form</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Upload Internship Form</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.org_head,x_2311790_skills_0.recruiter,x_2311790_skills_0.admin</roles>
+        <script><![CDATA[(function() {
+  var POSTING_TABLE = 'x_2311790_skills_0_internship_posting';
+  var ORG_HEAD_ROLE = 'x_2311790_skills_0.org_head';
+  var ADMIN_ROLES = ['x_2311790_skills_0.admin', 'admin'];
+
+  // Initialize data
+  data.form = { sys_id: '', u_title: '', u_description: '', u_required_skills: '' };
+  data.error = '';
+  data.message = '';
+
+  function hasAdminRole() {
+    for (var i = 0; i < ADMIN_ROLES.length; i++) {
+      if (gs.hasRole(ADMIN_ROLES[i])) return true;
+    }
+    return false;
+  }
+
+  // Main Action Handler
+  if (!gs.isLoggedIn()) {
+    data.error = 'Sign in to manage internships.';
+    return;
+  }
+
+  if (!gs.hasRole(ORG_HEAD_ROLE) && !hasAdminRole()) {
+    data.error = 'Your account is not allowed to manage internships.';
+    return;
+  }
+
+  if (input && input.action === 'save') {
+    try {
+      var sysId = input.sys_id || '';
+      var title = input.u_title || '';
+      var desc = input.u_description || '';
+      var skills = input.u_required_skills || '';
+
+      var gr;
+      if (sysId) {
+        gr = new GlideRecord(POSTING_TABLE);
+        if (!gr.get(sysId)) {
+          data.error = 'Internship not found.';
+          return;
+        }
+      } else {
+        gr = new GlideRecord(POSTING_TABLE);
+        gr.initialize();
+        gr.setValue('u_status', 'open'); 
+        gr.setValue('u_embedding_status', 'pending'); 
+      }
+
+      gr.setValue('u_title', title);
+      gr.setValue('u_description', desc);
+      gr.setValue('u_required_skills', skills);
+
+      var savedId;
+      if (sysId) {
+        gr.update();
+        savedId = sysId;
+      } else {
+        savedId = gr.insert();
+      }
+
+      if (!savedId) {
+        data.error = 'Could not save the internship. Check table ACLs.';
+        return;
+      }
+
+      data.message = 'Internship created successfully.';
+      
+    } catch (e) {
+      // Log the actual error for admins
+      gs.error('Widget Server Error: ' + e.message);
+      // Send a clean error to the user
+      data.error = 'An unexpected server error occurred while saving.';
+    }
+  }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 14:49:18</sys_created_on>
+        <sys_id>006c4b8787fcdb503d6bcbf5cebb3543</sys_id>
+        <sys_mod_count>17</sys_mod_count>
+        <sys_name>Upload Internship Form</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_006c4b8787fcdb503d6bcbf5cebb3543</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 15:38:32</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-card" style="max-width: 600px; margin: 24px auto;">
+    
+    <div class="ss-card__header">
+      <h2 class="ss-h4" style="margin: 0;">Create Internship Posting</h2>
+    </div>
+
+    <div class="ss-card__body">
+      <!-- Errors -->
+      <div class="ss-banner ss-banner--danger" role="alert" ng-if="c.uiError" style="margin-bottom: 16px;">
+        {{ c.uiError }}
+      </div>
+
+      <!-- Form -->
+      <form name="internshipForm" ng-submit="c.saveInternship()" novalidate>
+        
+        <div class="ss-field" style="margin-bottom: 16px;">
+          <label class="ss-label" for="ipTitle">
+            Title <span style="color: var(--ss-danger);">*</span>
+          </label>
+          <input class="ss-input" 
+                 type="text" 
+                 id="ipTitle" 
+                 ng-model="c.form.u_title" 
+                 ng-disabled="c.isUploading" 
+                 required />
+        </div>
+
+        <div class="ss-field" style="margin-bottom: 16px;">
+          <label class="ss-label" for="ipDescription">Description</label>
+          <textarea class="ss-textarea" 
+                    id="ipDescription"
+                    name="u_description"     
+                    rows="6"
+                    maxlength="4000"
+                    ng-model="c.form.u_description"
+                    ng-disabled="c.isUploading"></textarea>
+        </div>
+
+        <div class="ss-field">
+          <label class="ss-label" for="ipRequiredSkills">Required Skills</label>
+          <textarea class="ss-textarea" 
+                    id="ipRequiredSkills"
+                    name="u_required_skills"
+                    rows="3"
+                    maxlength="2000"
+                    ng-model="c.form.u_required_skills"
+                    ng-disabled="c.isUploading"
+                    placeholder="e.g. JavaScript, HTML, CSS"></textarea>
+        </div>
+      </form>
+    </div>
+
+    <div class="ss-card__footer">
+      <button type="submit" 
+              class="ss-btn ss-btn--primary" 
+              ng-click="c.saveInternship()" 
+              ng-disabled="c.isUploading || internshipForm.$invalid">
+        {{ c.isUploading ? 'Saving...' : 'Create Internship' }}
+      </button>
+    </div>
+
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

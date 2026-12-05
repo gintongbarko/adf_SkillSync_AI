@@ -4,7 +4,7 @@
         <can_delegate>true</can_delegate>
         <description>Can review ranked internship applicants and set application status.</description>
         <elevated_privilege>false</elevated_privilege>
-        <federated_id/>
+        <federated_id>x7faW7RPFoQ5SrrthBUqcWLoqsaOHbrtIyO/c/bGYRo=</federated_id>
         <grantable>true</grantable>
         <includes_roles/>
         <name>x_2311790_skills_0.recruiter</name>

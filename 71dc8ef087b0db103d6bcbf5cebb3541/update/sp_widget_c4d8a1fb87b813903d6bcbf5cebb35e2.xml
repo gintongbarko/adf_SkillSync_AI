@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller=function() {
+  /* widget controller */
+  var c = this;
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>skillsync_ds</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Design System</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 15:26:16</sys_created_on>
+        <sys_id>c4d8a1fb87b813903d6bcbf5cebb35e2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Design System</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_c4d8a1fb87b813903d6bcbf5cebb35e2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 15:26:16</sys_updated_on>
+        <template><![CDATA[<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillSync component preview</title>
+<link rel="stylesheet" href="skillsync-global.css">
+<style>
+.ss-app .pv-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: var(--ss-space-4); overflow-x: auto; padding: var(--ss-space-3) var(--ss-space-4); background: var(--ss-champagne); border-bottom: 1px solid var(--ss-neutral-300); white-space: nowrap; }
+.ss-app .pv-nav a { color: var(--ss-neutral-900); }
+.ss-app .pv-sec { padding-block: var(--ss-space-7) 0; scroll-margin-top: 48px; }
+.ss-app main { padding-bottom: var(--ss-space-7); }
+</style>
+</head>
+<body style="margin:0">
+<div class="ss-app">
+<nav class="pv-nav" aria-label="Sections"><a href="#typography">Typography</a><a href="#buttons">Buttons</a><a href="#forms">Form fields</a><a href="#cards">Cards</a><a href="#tables">Tables</a><a href="#banners">Banners</a><a href="#badges">Badges</a><a href="#tabs">Tabs</a><a href="#pagination">Pagination</a><a href="#empty">Empty state</a><a href="#spinner">Spinner</a><a href="#avatar">Avatar</a><a href="#modal">Modal</a><a href="#tooltip">Tooltip</a></nav>
+<main class="ss-container">
+<h1 style="padding-top:32px">SkillSync components</h1>
+<section id="typography" class="pv-sec ss-stack">
+<h2>Typography</h2>
+<h1>Internship placement overview</h1>
+<h2>Spring 2027 cohort</h2>
+<h3>Applications awaiting review</h3>
+<h4>Reviewer notes</h4>
+<p>Maria Santos applied for the Data Analyst Internship. Read the <a href="#typography">application guidelines</a> before scoring.</p>
+<p><small>Last updated 3 December 2026 by the Placement Office.</small></p>
+</section>
+<section id="buttons" class="pv-sec ss-stack">
+<h2>Buttons</h2>
+<div class="ss-table-wrap"><table class="ss-table"><thead><tr><th>Variant</th><th>Default</th><th>Hover</th><th>Focus</th><th>Active</th><th>Disabled</th></tr></thead><tbody>
+<tr><th scope="row">Primary</th><td><button type="button" class="ss-btn ss-btn--primary">Apply</button></td><td><button type="button" class="ss-btn ss-btn--primary is-hover">Apply</button></td><td><button type="button" class="ss-btn ss-btn--primary is-focus">Apply</button></td><td><button type="button" class="ss-btn ss-btn--primary is-active">Apply</button></td><td><button type="button" class="ss-btn ss-btn--primary" disabled>Apply</button></td></tr>
+<tr><th scope="row">Secondary</th><td><button type="button" class="ss-btn ss-btn--secondary">Save draft</button></td><td><button type="button" class="ss-btn ss-btn--secondary is-hover">Save draft</button></td><td><button type="button" class="ss-btn ss-btn--secondary is-focus">Save draft</button></td><td><button type="button" class="ss-btn ss-btn--secondary is-active">Save draft</button></td><td><button type="button" class="ss-btn ss-btn--secondary" disabled>Save draft</button></td></tr>
+<tr><th scope="row">Ghost</th><td><button type="button" class="ss-btn ss-btn--ghost">View</button></td><td><button type="button" class="ss-btn ss-btn--ghost is-hover">View</button></td><td><button type="button" class="ss-btn ss-btn--ghost is-focus">View</button></td><td><button type="button" class="ss-btn ss-btn--ghost is-active">View</button></td><td><button type="button" class="ss-btn ss-btn--ghost" disabled>View</button></td></tr>
+<tr><th scope="row">Danger</th><td><button type="button" class="ss-btn ss-btn--danger">Withdraw</button></td><td><button type="button" class="ss-btn ss-btn--danger is-hover">Withdraw</button></td><td><button type="button" class="ss-btn ss-btn--danger is-focus">Withdraw</button></td><td><button type="button" class="ss-btn ss-btn--danger is-active">Withdraw</button></td><td><button type="button" class="ss-btn ss-btn--danger" disabled>Withdraw</button></td></tr>
+</tbody></table></div>
+<div class="ss-cluster"><button type="button" class="ss-btn ss-btn--primary ss-btn--sm">Small</button><button type="button" class="ss-btn ss-btn--primary">Default</button><button type="button" class="ss-btn ss-btn--primary ss-btn--lg">Large</button></div>
+<button type="button" class="ss-btn ss-btn--secondary ss-btn--block">Block: Export all applications</button>
+</section>
+<section id="forms" class="pv-sec ss-stack">
+<h2>Form fields</h2>
+<div class="ss-grid">
+<div class="ss-field"><label class="ss-label" for="n">Student name</label><input class="ss-input" id="n" value="Maria Santos" aria-describedby="nh"><span class="ss-hint" id="nh">As shown on school records.</span></div>
+<div class="ss-field"><label class="ss-label" for="p">Position</label><select class="ss-select" id="p"><option>Data Analyst Intern</option><option>UX Research Intern</option></select></div>
+<div class="ss-field"><label class="ss-label" for="e">Email</label><input class="ss-input" id="e" type="email" value="juan.delacruz@" aria-invalid="true" aria-describedby="ee"><span class="ss-error" id="ee">Enter a complete email address.</span></div>
+<div class="ss-field"><label class="ss-label" for="d">Student ID (disabled)</label><input class="ss-input" id="d" value="2023-10482" disabled></div>
+<div class="ss-field"><label class="ss-label" for="c">Cover note</label><textarea class="ss-textarea" id="c" placeholder="Why are you interested in this role?"></textarea></div>
+<div class="ss-stack">
+<label class="ss-choice"><input type="checkbox" class="ss-checkbox" checked> Email me status updates</label>
+<label class="ss-choice"><input type="checkbox" class="ss-checkbox"> Share my profile with partners</label>
+<label class="ss-choice"><input type="checkbox" class="ss-checkbox" disabled> Transcript verified (disabled)</label>
+<label class="ss-choice"><input type="radio" class="ss-radio" name="m" checked> On-site</label>
+<label class="ss-choice"><input type="radio" class="ss-radio" name="m"> Remote</label>
+<label class="ss-choice"><input type="radio" class="ss-radio" name="m" disabled> Hybrid (disabled)</label>
+</div></div>
+</section>
+<section id="cards" class="pv-sec ss-stack">
+<h2>Cards</h2>
+<div class="ss-grid">
+<article class="ss-card"><div class="ss-card__body ss-stack"><h3>UX Research Intern</h3><p>Northwind Labs · Makati · 12 weeks</p></div></article>
+<article class="ss-card"><header class="ss-card__header"><h3>Data Analyst Intern</h3></header><div class="ss-card__body"><p>Support the reporting team with dashboards and data cleanup. Applications close 15 January 2027.</p></div><footer class="ss-card__footer"><button type="button" class="ss-btn ss-btn--ghost">Details</button><button type="button" class="ss-btn ss-btn--primary">Apply</button></footer></article>
+</div>
+</section>
+<section id="tables" class="pv-sec ss-stack">
+<h2>Tables</h2>
+<h3>Default</h3><div class="ss-table-wrap" tabindex="0" role="region" aria-label="Default table"><table class="ss-table "><thead><tr><th>Student</th><th>Role</th><th>Status</th><th class="ss-table__num">Score</th></tr></thead><tbody><tr><td>Maria Santos</td><td>Data Analyst</td><td><span class="ss-badge ss-badge--success">Accepted</span></td><td class="ss-table__num">92</td></tr><tr><td>Juan Dela Cruz</td><td>UX Research</td><td><span class="ss-badge ss-badge--warning">In review</span></td><td class="ss-table__num">85</td></tr><tr><td>Angela Reyes</td><td>QA Engineering</td><td><span class="ss-badge ss-badge--info">Interview</span></td><td class="ss-table__num">88</td></tr><tr><td>Paolo Lim</td><td>Marketing</td><td><span class="ss-badge ss-badge--danger">Rejected</span></td><td class="ss-table__num">64</td></tr></tbody></table></div>
+<h3>Striped</h3><div class="ss-table-wrap" tabindex="0" role="region" aria-label="Striped table"><table class="ss-table ss-table--striped"><thead><tr><th>Student</th><th>Role</th><th>Status</th><th class="ss-table__num">Score</th></tr></thead><tbody><tr><td>Maria Santos</td><td>Data Analyst</td><td><span class="ss-badge ss-badge--success">Accepted</span></td><td class="ss-table__num">92</td></tr><tr><td>Juan Dela Cruz</td><td>UX Research</td><td><span class="ss-badge ss-badge--warning">In review</span></td><td class="ss-table__num">85</td></tr><tr><td>Angela Reyes</td><td>QA Engineering</td><td><span class="ss-badge ss-badge--info">Interview</span></td><td class="ss-table__num">88</td></tr><tr><td>Paolo Lim</td><td>Marketing</td><td><span class="ss-badge ss-badge--danger">Rejected</span></td><td class="ss-table__num">64</td></tr></tbody></table></div>
+<h3>Compact</h3><div class="ss-table-wrap" tabindex="0" role="region" aria-label="Compact table"><table class="ss-table ss-table--compact"><thead><tr><th>Student</th><th>Role</th><th>Status</th><th class="ss-table__num">Score</th></tr></thead><tbody><tr><td>Maria Santos</td><td>Data Analyst</td><td><span class="ss-badge ss-badge--success">Accepted</span></td><td class="ss-table__num">92</td></tr><tr><td>Juan Dela Cruz</td><td>UX Research</td><td><span class="ss-badge ss-badge--warning">In review</span></td><td class="ss-table__num">85</td></tr><tr><td>Angela Reyes</td><td>QA Engineering</td><td><span class="ss-badge ss-badge--info">Interview</span></td><td class="ss-table__num">88</td></tr><tr><td>Paolo Lim</td><td>Marketing</td><td><span class="ss-badge ss-badge--danger">Rejected</span></td><td class="ss-table__num">64</td></tr></tbody></table></div>
+<h3>Sticky header (scroll)</h3><div class="ss-table-wrap" tabindex="0" role="region" aria-label="Sticky header (scroll) table"><table class="ss-table ss-table--sticky"><thead><tr><th>Student</th><th>Role</th><th>Status</th><th class="ss-table__num">Score</th></tr></thead><tbody><tr><td>Maria Santos</td><td>Data Analyst</td><td><span class="ss-badge ss-badge--success">Accepted</span></td><td class="ss-table__num">92</td></tr><tr><td>Juan Dela Cruz</td><td>UX Research</td><td><span class="ss-badge ss-badge--warning">In review</span></td><td class="ss-table__num">85</td></tr><tr><td>Angela Reyes</td><td>QA Engineering</td><td><span class="ss-badge ss-badge--info">Interview</span></td><td class="ss-table__num">88</td></tr><tr><td>Paolo Lim</td><td>Marketing</td><td><span class="ss-badge ss-badge--danger">Rejected</span></td><td class="ss-table__num">64</td></tr><tr><td>Bea Navarro</td><td>Finance</td><td><span class="ss-badge ss-badge--neutral">Draft</span></td><td class="ss-table__num">0</td></tr><tr><td>Carlo Mendoza</td><td>Data Analyst</td><td><span class="ss-badge ss-badge--info">Interview</span></td><td class="ss-table__num">81</td></tr><tr><td>Dana Cruz</td><td>UX Research</td><td><span class="ss-badge ss-badge--success">Accepted</span></td><td class="ss-table__num">90</td></tr></tbody></table></div>
+</section>
+<section id="banners" class="pv-sec ss-stack">
+<h2>Banners</h2>
+<div class="ss-banner ss-banner--info" role="status"><div><strong>Note:</strong> Interviews for Northwind Labs start 11 January.</div></div>
+<div class="ss-banner ss-banner--success" role="status"><div><strong>Submitted:</strong> Your application was received.</div></div>
+<div class="ss-banner ss-banner--warning" role="status"><div><strong>Action needed:</strong> Your transcript expires in 5 days.</div></div>
+<div class="ss-banner ss-banner--danger" role="alert"><div><strong>Upload failed:</strong> The resume must be a PDF under 5 MB.</div></div>
+</section>
+<section id="badges" class="pv-sec ss-stack">
+<h2>Badges</h2>
+<div class="ss-cluster"><span class="ss-badge ss-badge--neutral">Draft</span><span class="ss-badge ss-badge--success">Accepted</span><span class="ss-badge ss-badge--warning">In review</span><span class="ss-badge ss-badge--danger">Rejected</span><span class="ss-badge ss-badge--info">Interview</span></div>
+</section>
+<section id="tabs" class="pv-sec ss-stack">
+<h2>Tabs</h2>
+<nav class="ss-tabs" aria-label="Application views"><a class="ss-tab is-active" href="#tabs" aria-current="page">All (48)</a><a class="ss-tab" href="#tabs">In review (12)</a><a class="ss-tab" href="#tabs">Interview (7)</a><button type="button" class="ss-tab" disabled>Archived</button></nav>
+</section>
+<section id="pagination" class="pv-sec ss-stack">
+<h2>Pagination</h2>
+<nav aria-label="Pages"><ul class="ss-pagination"><li><span class="ss-page is-disabled" aria-disabled="true">Previous</span></li><li><a class="ss-page is-active" aria-current="page" href="#pagination">1</a></li><li><a class="ss-page" href="#pagination">2</a></li><li><a class="ss-page" href="#pagination">3</a></li><li><a class="ss-page" href="#pagination">Next</a></li></ul></nav>
+</section>
+<section id="empty" class="pv-sec ss-stack">
+<h2>Empty state</h2>
+<div class="ss-empty"><h3>No saved postings yet</h3><p>Postings you bookmark will appear here so you can compare them later.</p><button type="button" class="ss-btn ss-btn--primary">Browse internships</button></div>
+</section>
+<section id="spinner" class="pv-sec ss-stack">
+<h2>Spinner</h2>
+<div class="ss-cluster" role="status"><span class="ss-spinner" aria-hidden="true"></span><span>Loading applications…</span></div>
+</section>
+<section id="avatar" class="pv-sec ss-stack">
+<h2>Avatar</h2>
+<div class="ss-cluster"><span class="ss-avatar ss-avatar--sm" role="img" aria-label="Maria Santos">MS</span><span class="ss-avatar" role="img" aria-label="Juan Dela Cruz">JD</span><span class="ss-avatar ss-avatar--lg" role="img" aria-label="Angela Reyes">AR</span></div>
+<hr class="ss-divider">
+<p><small>Divider shown above.</small></p>
+</section>
+<section id="modal" class="pv-sec ss-stack">
+<h2>Modal</h2>
+<div class="ss-modal ss-modal--static"><div class="ss-modal__backdrop"></div><div class="ss-modal__dialog" role="group" aria-labelledby="mt"><header class="ss-modal__header"><h3 id="mt">Withdraw application?</h3><button type="button" class="ss-btn ss-btn--ghost ss-btn--sm" aria-label="Close">✕</button></header><div class="ss-modal__body"><p>Your application for Data Analyst Intern will be removed. This cannot be undone.</p></div><footer class="ss-modal__footer"><button type="button" class="ss-btn ss-btn--secondary">Cancel</button><button type="button" class="ss-btn ss-btn--danger">Withdraw</button></footer></div></div>
+</section>
+<section id="tooltip" class="pv-sec ss-stack">
+<h2>Tooltip</h2>
+<div class="ss-cluster" style="padding-top:32px"><span class="ss-tooltip" data-tooltip="Score is based on reviewer ratings."><button type="button" class="ss-btn ss-btn--secondary">Hover or focus me</button></span></div>
+</section>
+</main>
+</div>
+</body>
+</html>
+]]></template>
+    </sp_widget>
+</record_update>

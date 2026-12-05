@@ -15,8 +15,8 @@
         <condition/>
         <description>Sets a student profile to Pending after a PDF resume attachment is inserted.</description>
         <execute_function>false</execute_function>
-        <filter_condition table="sys_attachment">table_name=x_2311790_skills_0_student_profile^content_type=application/pdf^EQ<item display_value="Student Profile" endquery="false" field="table_name" goto="false" newquery="false" operator="=" or="false" value="x_2311790_skills_0_student_profile"/>
-            <item display_value="application/pdf" endquery="false" field="content_type" goto="false" newquery="false" operator="=" or="false" value="application/pdf"/>
+        <filter_condition table="sys_attachment">table_name=x_2311790_skills_0_student_profile^content_type=application/pdf^EQ<item endquery="false" field="table_name" goto="false" newquery="false" operator="=" or="false" value="x_2311790_skills_0_student_profile"/>
+            <item endquery="false" field="content_type" goto="false" newquery="false" operator="=" or="false" value="application/pdf"/>
             <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
         </filter_condition>
         <is_rest>false</is_rest>

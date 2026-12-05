@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.CloudflareEmbeddingUtils</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>CloudflareEmbeddingUtils</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var CloudflareEmbeddingUtils = Class.create();
+
+CloudflareEmbeddingUtils.prototype = {
+    initialize: function () {
+        this.model = '@cf/baai/bge-small-en-v1.5';
+    },
+
+    createEmbedding: function (recordSysId) {
+        try {
+            var accountId = gs.getProperty('x_2311790_skills_0.cloudflare_account_id');
+            var apiToken = gs.getProperty('x_2311790_skills_0.cloudflare_api_token');
+
+            if (!accountId || !apiToken || !recordSysId) {
+                return this._logError('Missing configuration or record sys_id.');
+            }
+
+            var profile = new GlideRecord('x_2311790_skills_0_student_profile');
+            if (!profile.get(recordSysId)) {
+                return this._logError('Profile not found.');
+            }
+
+            var resumeText = profile.getValue('u_parsed_resume');
+            if (!resumeText) {
+                return this._logError('Parsed resume is empty.');
+            }
+
+            var request = new sn_ws.RESTMessageV2();
+            request.setEndpoint(
+                'https://api.cloudflare.com/client/v4/accounts/' +
+                accountId + '/ai/v1/embeddings'
+            );
+            request.setHttpMethod('POST');
+            request.setRequestHeader('Authorization', 'Bearer ' + apiToken);
+            request.setRequestHeader('Content-Type', 'application/json');
+            request.setRequestBody(JSON.stringify({
+                model: this.model,
+                input: resumeText
+            }));
+
+            var response = request.execute();
+            var status = response.getStatusCode();
+            var body = response.getBody();
+
+            if (status < 200 || status >= 300 || !body) {
+                return this._logError(
+                    'Request failed. HTTP ' + status +
+                    ' | Body: ' + String(body).substring(0, 1000)
+                );
+            }
+
+            var result = JSON.parse(body);
+            if (!result.data || !result.data.length || !result.data[0].embedding) {
+                return this._logError('No embedding returned.');
+            }
+
+            return result.data[0].embedding;
+
+        } catch (ex) {
+            return this._logError('Exception: ' + (ex.message || ex));
+        }
+    },
+
+    _logError: function (message) {
+        gs.error('CloudflareEmbeddingUtils: ' + message);
+        return null;
+    },
+
+    type: 'CloudflareEmbeddingUtils'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 10:44:25</sys_created_on>
+        <sys_id>b9d7f2ce87b417503d6bcbf5cebb3566</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>CloudflareEmbeddingUtils</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_b9d7f2ce87b417503d6bcbf5cebb3566</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 11:24:44</sys_updated_on>
+    </sys_script_include>
+</record_update>

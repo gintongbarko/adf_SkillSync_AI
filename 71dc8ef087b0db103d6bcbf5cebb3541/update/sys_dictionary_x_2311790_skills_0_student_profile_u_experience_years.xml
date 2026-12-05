@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?><record_update>
+<?xml version="1.0" encoding="UTF-8"?><record_update>
     <sys_dictionary action="INSERT_OR_UPDATE" element="u_experience_years" table="x_2311790_skills_0_student_profile">
         <active>true</active>
         <array>false</array>
@@ -53,7 +53,6 @@
         <sys_class_name>sys_dictionary</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-25 00:00:00</sys_created_on>
-        <sys_id>f100000287b0db103d6bcbf5cebb3502</sys_id>
         <sys_name>Experience Years</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>

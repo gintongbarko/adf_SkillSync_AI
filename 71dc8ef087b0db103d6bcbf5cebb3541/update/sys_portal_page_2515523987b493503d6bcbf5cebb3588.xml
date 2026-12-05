@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update node_type="sys_portal_page" unload_date="2026-12-05 09:08:35">
+    <sys_portal_page action="INSERT_OR_UPDATE">
+        <layout/>
+        <order/>
+        <read_roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user,x_2311790_skills_0.student_skill_user,x_2311790_skills_0.internship_user,x_2311790_skills_0.internship_application_user</read_roles>
+        <roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user,x_2311790_skills_0.student_skill_user,x_2311790_skills_0.internship_application_user,x_2311790_skills_0.internship_user</roles>
+        <selectable>true</selectable>
+        <sys_class_name>sys_portal_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 13:32:07</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>2515523987b493503d6bcbf5cebb3588</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Upload Resume form - Student</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_portal_page_2515523987b493503d6bcbf5cebb3588</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 13:32:07</sys_updated_on>
+        <title>Upload Resume form - Student</title>
+        <user/>
+        <view/>
+    </sys_portal_page>
+</record_update>

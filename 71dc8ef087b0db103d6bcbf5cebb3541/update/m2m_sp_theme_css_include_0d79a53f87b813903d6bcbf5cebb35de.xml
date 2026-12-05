@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_theme_css_include">
+    <m2m_sp_theme_css_include action="INSERT_OR_UPDATE">
+        <order/>
+        <sp_css_include display_value="skillsync-global.css">9e69653f87b813903d6bcbf5cebb3520</sp_css_include>
+        <sp_theme display_value="Skillsync Theme">cc307bcb87f01f503d6bcbf5cebb359e</sp_theme>
+        <sys_class_name>m2m_sp_theme_css_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 15:28:29</sys_created_on>
+        <sys_id>0d79a53f87b813903d6bcbf5cebb35de</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>skillsync-global.css.Skillsync Theme</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>m2m_sp_theme_css_include_0d79a53f87b813903d6bcbf5cebb35de</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 15:28:29</sys_updated_on>
+    </m2m_sp_theme_css_include>
+</record_update>

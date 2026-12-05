@@ -37,7 +37,7 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>0b76127487f0db103d6bcbf5cebb35b8</sys_id>
-        <sys_mod_count>7</sys_mod_count>
+        <sys_mod_count>0</sys_mod_count>
         <sys_name>Accept Applicant</sys_name>
         <sys_overrides/>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
@@ -45,17 +45,17 @@
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_hub_flow_0b76127487f0db103d6bcbf5cebb35b8</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-24 11:08:27</sys_updated_on>
+        <sys_updated_on>2026-11-27 11:30:44</sys_updated_on>
         <type>flow</type>
         <updation_source/>
         <version>2</version>
-        <version_record>4f97da7887f0db103d6bcbf5cebb35cf</version_record>
+        <version_record>a12bbdb187f093503d6bcbf5cebb3517</version_record>
     </sys_hub_flow>
     <sys_translated_text action="delete_multiple" query="documentkey=0b76127487f0db103d6bcbf5cebb35b8"/>
     <sys_variable_value action="delete_multiple" query="document_key=0b76127487f0db103d6bcbf5cebb35b8"/>
     <sys_flow_record_trigger action="INSERT_OR_UPDATE">
         <active>true</active>
-        <condition table="x_2311790_skills_0_internship_application">u_application_statusCHANGESTOaccepted<item display_value="Accepted" endquery="false" field="u_application_status" goto="false" newquery="false" operator="CHANGESTO" or="false" value="accepted"/>
+        <condition table="x_2311790_skills_0_internship_application">u_application_statusCHANGESTOaccepted<item endquery="false" field="u_application_status" goto="false" newquery="false" operator="CHANGESTO" or="false" value="accepted"/>
         </condition>
         <name/>
         <on_delete>false</on_delete>
@@ -450,7 +450,7 @@
         <sys_created_on>2026-11-24 11:04:46</sys_created_on>
         <sys_id>02c6123887f0db103d6bcbf5cebb35d1</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name/>
+        <sys_name>Changed Fields</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
@@ -473,7 +473,7 @@
         <sys_created_on>2026-11-24 11:04:45</sys_created_on>
         <sys_id>0ec6123887f0db103d6bcbf5cebb35ac</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name/>
+        <sys_name>Record</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
@@ -496,7 +496,7 @@
         <sys_created_on>2026-11-24 11:04:45</sys_created_on>
         <sys_id>86c6123887f0db103d6bcbf5cebb35a1</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name/>
+        <sys_name>Table Name</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
@@ -908,7 +908,7 @@
         <sys_created_on>2026-11-24 11:08:21</sys_created_on>
         <sys_id>a6979a7887f0db103d6bcbf5cebb35fa</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name/>
+        <sys_name>Changed Fields</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
@@ -931,7 +931,7 @@
         <sys_created_on>2026-11-24 11:08:21</sys_created_on>
         <sys_id>e2979a7887f0db103d6bcbf5cebb35ef</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name/>
+        <sys_name>Record</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
@@ -954,7 +954,7 @@
         <sys_created_on>2026-11-24 11:08:21</sys_created_on>
         <sys_id>f297da7887f0db103d6bcbf5cebb3505</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name/>
+        <sys_name>Table Name</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>

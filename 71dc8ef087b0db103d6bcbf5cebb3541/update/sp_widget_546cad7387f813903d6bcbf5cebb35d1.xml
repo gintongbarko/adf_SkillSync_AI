@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, $rootScope) {
+  var c = this;
+  
+  // Set default selection
+  if (c.data.internships && c.data.internships.length > 0) {
+      c.selectedId = c.data.internships[0].sys_id;
+  }
+
+  c.selectInternship = function(intern) {
+      c.selectedId = intern.sys_id;
+      
+      // Broadcast the selected internship to the Details widget
+      $rootScope.$broadcast('internshipSelected', intern);
+  };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>this is the current one</description>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>internship_list_student</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Copy of Internship List</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user</roles>
+        <script><![CDATA[(function() {
+  data.internships = [];
+  
+  var gr = new GlideRecord('x_2311790_skills_0_internship_posting');
+  gr.addQuery('u_status', 'open');
+  gr.orderByDesc('sys_created_on');
+  gr.query();
+
+  while (gr.next()) {
+    data.internships.push({
+      sys_id: gr.getUniqueValue(),
+      u_title: gr.getDisplayValue('u_title') || 'Untitled Internship',
+      // FIX: Use getDisplayValue instead of getValue
+      u_description: gr.getDisplayValue('u_description') || 'No description provided.',
+      u_required_skills: gr.getDisplayValue('u_required_skills') || 'No skills listed.'
+    });
+  }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 15:41:16</sys_created_on>
+        <sys_id>546cad7387f813903d6bcbf5cebb35d1</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_name>Copy of Internship List</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_546cad7387f813903d6bcbf5cebb35d1</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 17:39:49</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <aside class="ss-sidebar">
+    <nav class="ss-sidebar__nav">
+      
+      <div class="ss-job-card" 
+         ng-repeat="intern in data.internships track by intern.sys_id"
+         ng-class="{'is-selected': c.selectedId === intern.sys_id}"
+         ng-click="c.selectInternship(intern)"
+         style="cursor: pointer;">
+         
+        <h3 class="ss-job-card__title">{{ intern.u_title }}</h3>
+        
+      </div>
+
+    </nav>
+  </aside>
+</div>]]></template>
+    </sp_widget>
+</record_update>

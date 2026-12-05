@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function ($scope, $location) {
+    var c = this;
+    c.showMatches = false;
+    c.loading = false;
+    c.matches = (c.data && c.data.matches) ? c.data.matches : [];
+    c.message = (c.data && c.data.message) ? c.data.message : '';
+
+    c.openMatchesModal = function() {
+        c.showMatches = true;
+        c.fetchMatches();
+    };
+
+    c.closeMatchesModal = function() {
+        c.showMatches = false;
+    };
+
+    c.fetchMatches = function() {
+        if (c.loading) {
+            return;
+        }
+        c.loading = true;
+        c.message = 'Loading recommendations...';
+
+        c.server.get({ action: 'find' }).then(function(response) {
+            c.loading = false;
+            var resData = (response && response.data) ? response.data : {};
+            c.matches = resData.matches || [];
+            c.message = resData.message || (!c.matches.length ? 'No open internships match your profile right now.' : '');
+        }, function() {
+            c.loading = false;
+            c.matches = [];
+            c.message = 'An error occurred while fetching matches.';
+        });
+    };
+
+    c.percentLabel = function(match) {
+        if (!match || match.score === undefined || match.score === null || match.score === '') {
+            return '';
+        }
+        var num = Number(match.score);
+        if (isNaN(num)) {
+            return String(match.score);
+        }
+        return Math.round(num) + '% match';
+    };
+
+      c.openInternship = function(match) {
+    if (!match) return;
+    var id = match.internship_id || match.posting_id || match.sys_id;
+    if (!id) return;
+    
+    c.showMatches = false;
+    
+    // Redirect to the internship_posting page
+    $location.search({
+        id: 'internship_list', 
+        sys_id: id
+    });
+  };
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>find_matches_modal</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Find Matches Modal</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.student_profile_user,x_2311790_skills_0.student</roles>
+        <script><![CDATA[(function() {
+  data.matches = [];
+  data.message = 'Loading recommendations...';
+
+  if (!gs.isLoggedIn()) {
+    data.message = 'Please sign in to see matched internships.';
+    return;
+  }
+
+  var profile = new GlideRecord('x_2311790_skills_0_student_profile');
+  profile.addQuery('u_user', gs.getUserID());
+  profile.setLimit(1);
+  profile.query();
+
+  if (!profile.next()) {
+    data.message = 'No student profile found. Please upload your resume to get matched.';
+    return;
+  }
+
+  var studentSysId = profile.getUniqueValue();
+  var userSysId = gs.getUserID();
+
+  try {
+    var matcher = new InternshipMatcher();
+    var list = matcher.findMatches(studentSysId);
+
+    if (list && list.length > 0) {
+      var topIds = [];
+      for (var i = 0; i < list.length; i++) {
+        topIds.push(list[i].internship_id);
+      }
+
+      var reasonsById = {};
+      if (topIds.length > 0) {
+        var reasonService = new MatchReasonService();
+        var reasonRes = reasonService.generateReasons(userSysId, topIds);
+        if (reasonRes && reasonRes.reasonsById) {
+          reasonsById = reasonRes.reasonsById;
+        }
+      }
+
+      var enriched = [];
+      for (var j = 0; j < list.length; j++) {
+        var item = list[j];
+        
+        enriched.push({
+          internship_id: item.internship_id,
+          title: item.title,
+          score: item.percentage, // Map percentage to score
+          reason: reasonsById[item.internship_id] || ''
+        });
+      }
+
+      data.matches = enriched;
+      data.message = '';
+    } else {
+      data.message = 'No open internships match your profile right now.';
+    }
+  } catch (e) {
+    gs.error('Widget Match Error: ' + e.message);
+    data.message = 'An error occurred while fetching matches.';
+  }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 17:03:28</sys_created_on>
+        <sys_id>61bbef8387f01f503d6bcbf5cebb359d</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_name>Find Matches Modal</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_61bbef8387f01f503d6bcbf5cebb359d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 17:27:13</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <!-- Trigger Button -->
+  <button type="button"
+          class="ss-btn ss-btn--primary"
+          ng-click="c.openMatchesModal()"
+          ng-disabled="c.loading"
+          style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+    <span ng-if="c.loading" class="ss-spinner ss-spinner--sm" aria-hidden="true"></span>
+    <span>{{ c.loading ? 'Finding matches...' : 'Find Internship Matches' }}</span>
+  </button>
+
+  <!-- Modal -->
+  <div ng-if="c.showMatches">
+    
+    <div class="skillsync-modal-backdrop" ng-click="c.closeMatchesModal()"></div>
+
+    <div class="skillsync-modal" role="dialog">
+      <div class="skillsync-modal-content" style="max-height: 85vh; display: flex; flex-direction: column;">
+
+        <!-- Header -->
+        <div class="skillsync-modal-header" style="border-bottom: 1px solid var(--ss-neutral-200); padding: 16px 24px;">
+          <h3 class="ss-h4" style="margin: 0; display: flex; align-items: center; gap: 8px;">
+           Your Top Matches
+          </h3>
+          <button type="button" class="skillsync-close-btn" ng-click="c.closeMatchesModal()" aria-label="Close">&times;</button>
+        </div>
+
+        <!-- Body -->
+        <div class="skillsync-modal-body" style="padding: 24px; overflow-y: auto; background: var(--ss-neutral-50);">
+          
+      <!-- LOADING STATE WITH BULLETPROOF SPINNER -->
+      <div ng-if="c.loading" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 0; text-align: center;">
+
+        <!-- The Spinner (Inline CSS) -->
+        <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top-color: #2563eb; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px;"></div>
+
+        <style>
+          @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        </style>
+
+        <div class="ss-h4" style="margin: 0 0 8px 0;">Finding your best matches</div>
+        <p class="ss-text ss-muted" style="margin: 0;">Comparing your resume against open internships.</p>
+      </div>
+
+          <!-- Info Banner (Empty State) -->
+          <div class="ss-banner ss-banner--info" role="status" ng-if="!c.loading && !c.matches.length && c.message">
+            <div class="ss-banner__body">{{ c.message }}</div>
+          </div>
+
+          <!-- Match List -->
+          <div ng-if="!c.loading && c.matches.length" style="display: flex; flex-direction: column; gap: 16px;">
+            
+            <div class="ss-card" ng-repeat="m in c.matches track by m.internship_id" style="box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+              <div class="ss-card__body" style="padding: 20px;">
+                
+                <!-- Title and Percentage Pill -->
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px;">
+                  <h4 class="ss-h3" style="margin: 0; font-size: 18px; line-height: 1.3;">{{ m.title }}</h4>
+                  
+                  <!-- The Percentage Pill -->
+                  <div style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: #e6f9f0; color: #15803d; border-radius: 999px; font-weight: 700; font-size: 14px; border: 1px solid #bbf7d0;">
+                    {{ c.percentLabel(m) }}
+                  </div>
+                </div>
+
+                <!-- AI Reason -->
+                <div ng-if="m.reason" style="background: var(--ss-neutral-100); border-left: 3px solid var(--ss-primary); padding: 12px 16px; border-radius: 0 4px 4px 0; margin-bottom: 16px;">
+                  <p class="ss-text ss-text--sm" style="margin: 0; color: var(--ss-neutral-700); font-style: italic;">
+                    "{{ m.reason }}"
+                  </p>
+                </div>
+
+                <!-- Action -->
+                <div style="text-align: right;">
+                  <button type="button" class="ss-btn ss-btn--primary ss-btn--sm" ng-click="c.openInternship(m)">
+                    View Internship <i class="fa fa-arrow-right" style="margin-left: 4px;"></i>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

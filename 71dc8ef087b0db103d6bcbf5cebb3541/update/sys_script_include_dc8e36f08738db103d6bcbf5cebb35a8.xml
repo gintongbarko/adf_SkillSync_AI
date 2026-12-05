@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
     <sys_script_include action="INSERT_OR_UPDATE">
         <access>package_private</access>
-        <active>true</active>
+        <active>false</active>
         <api_name>x_2311790_skills_0.GeminiUtils</api_name>
         <caller_access/>
         <client_callable>false</client_callable>
@@ -409,13 +409,13 @@ GeminiUtils.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-24 13:58:58</sys_created_on>
         <sys_id>dc8e36f08738db103d6bcbf5cebb35a8</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>4</sys_mod_count>
         <sys_name>GeminiUtils</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_dc8e36f08738db103d6bcbf5cebb35a8</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-25 00:00:00</sys_updated_on>
+        <sys_updated_on>2026-11-28 12:03:57</sys_updated_on>
     </sys_script_include>
 </record_update>

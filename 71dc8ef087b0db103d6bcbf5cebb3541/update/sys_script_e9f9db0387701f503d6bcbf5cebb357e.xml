@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_2311790_skills_0_internship_posting</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Generate Embeddings for Internship</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    
+    var recordId = current.getUniqueValue();
+    
+    // Re-query the record to ensure we have the latest data
+    var gr = new GlideRecord('x_2311790_skills_0_internship_posting');
+    if (!gr.get(recordId)) {
+        return;
+    }
+
+    // Only run if the status is actually 'pending'
+    if (gr.getValue('u_embedding_status') === 'pending') {
+        
+        try {
+            var desc = gr.getValue('u_description') || '';
+            var skills = gr.getValue('u_required_skills') || '';
+            var textToEmbed = desc + '\n\nRequired Skills: ' + skills;
+            
+            // If there is no text, we can't embed
+            if (textToEmbed.trim() === '') {
+                gr.setValue('u_embedding_status', 'failed');
+                gr.update();
+                return;
+            }
+
+            // Call the Cloudflare Script Include
+            var caller = new CloudflareCaller();
+            var embedding = caller.getEmbedding(textToEmbed);
+            
+            if (embedding) {
+                // Success! Save the array and update status
+                gr.setValue('u_embedding', JSON.stringify(embedding));
+                gr.setValue('u_embedding_status', 'parsed');
+                gr.update();
+                gs.info('✅ Embedding generated successfully for: ' + gr.getValue('u_title'));
+            } else {
+                // Cloudflare returned null
+                gr.setValue('u_embedding_status', 'failed');
+                gr.update();
+                gs.error('❌ Cloudflare returned null for: ' + gr.getValue('u_title'));
+            }
+            
+        } catch (e) {
+            // Something broke in the script
+            gs.error('❌ Exception generating embedding: ' + e.message);
+            gr.setValue('u_embedding_status', 'failed');
+            gr.update();
+        }
+    }
+
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:45:39</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e9f9db0387701f503d6bcbf5cebb357e</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>Generate Embeddings for Internship</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_e9f9db0387701f503d6bcbf5cebb357e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 16:30:51</sys_updated_on>
+        <template/>
+        <when>async_always</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=e9f9db0387701f503d6bcbf5cebb357e"/>
+</record_update>

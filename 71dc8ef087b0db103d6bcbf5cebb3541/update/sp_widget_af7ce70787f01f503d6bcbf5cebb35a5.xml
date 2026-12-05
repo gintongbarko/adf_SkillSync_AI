@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope) {
+  var c = this;
+  
+  // Listen for the sidebar click
+  $scope.$on('internshipSelected', function(event, intern) {
+      c.detail = intern;
+  });
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>internship_details</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Internship Details</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user</roles>
+        <script><![CDATA[(function() {
+  data.internships = [];
+  
+  var gr = new GlideRecord('x_2311790_skills_0_internship_posting');
+  gr.addQuery('u_status', 'open');
+  gr.orderByDesc('sys_created_on');
+  gr.query();
+
+  while (gr.next()) {
+    data.internships.push({
+      sys_id: gr.getUniqueValue(),
+      u_title: gr.getValue('u_title') || 'Untitled Internship',
+      u_description: gr.getValue('u_description') || '',
+      u_required_skills: gr.getValue('u_required_skills') || ''
+    });
+  }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 17:06:09</sys_created_on>
+        <sys_id>af7ce70787f01f503d6bcbf5cebb35a5</sys_id>
+        <sys_mod_count>9</sys_mod_count>
+        <sys_name>Internship Details</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_af7ce70787f01f503d6bcbf5cebb35a5</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 17:40:23</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <!-- Empty State -->
+  <div class="ss-empty" ng-if="!c.detail">
+    <div class="ss-empty__title">No Internship Selected</div>
+    <p class="ss-empty__text">Select an internship from the sidebar to view its details.</p>
+  </div>
+
+  <!-- Detail View -->
+  <div ng-if="c.detail" style="padding: 24px;">
+    <h1 class="ss-h2">{{ c.detail.u_title }}</h1>
+    
+    <div style="margin-top: 24px;">
+      <h3 class="ss-h4">Description</h3>
+      <!-- Using ng-bind-html if the description contains HTML tags -->
+      <p class="ss-text" style="white-space: pre-wrap;" ng-bind-html="c.detail.u_description"></p>
+    </div>
+
+    <div style="margin-top: 24px;" ng-if="c.detail.u_required_skills">
+      <h3 class="ss-h4">Required Skills</h3>
+      <p class="ss-text" style="white-space: pre-wrap;">{{ c.detail.u_required_skills }}</p>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

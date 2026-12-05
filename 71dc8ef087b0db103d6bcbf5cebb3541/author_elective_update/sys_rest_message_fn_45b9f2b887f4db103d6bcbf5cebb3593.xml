@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn">
+    <sys_rest_message_fn action="DELETE">
+        <authentication_type>inherit_from_parent</authentication_type>
+        <basic_auth_password/>
+        <basic_auth_profile/>
+        <basic_auth_user/>
+        <content>{&#13;
+  "contents": [&#13;
+    {&#13;
+      "parts": [&#13;
+        { "text": "Reply with OK." }&#13;
+      ]&#13;
+    }&#13;
+  ]&#13;
+}&#13;
+</content>
+        <function_name>Generate Content</function_name>
+        <http_method>post</http_method>
+        <lock>false</lock>
+        <oauth2_profile/>
+        <protocol_name/>
+        <qualified_name>Gemini Resume Parser [ Generate Content ]</qualified_name>
+        <rest_endpoint>https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent</rest_endpoint>
+        <rest_message display_value="Gemini Resume Parser">8a66b63487f4db103d6bcbf5cebb353c</rest_message>
+        <sys_class_name>sys_rest_message_fn</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 13:39:50</sys_created_on>
+        <sys_id>45b9f2b887f4db103d6bcbf5cebb3593</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Generate Content</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_rest_message_fn_45b9f2b887f4db103d6bcbf5cebb3593</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-24 13:39:50</sys_updated_on>
+        <use_auth_mid_server/>
+        <use_basic_auth>false</use_basic_auth>
+        <use_mid_server/>
+        <use_mutual_auth>false</use_mutual_auth>
+    </sys_rest_message_fn>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</application>
+        <file_path/>
+        <instance_id>84fae0083ba897d4677f04e0b5e45ad5</instance_id>
+        <instance_name>dev479485</instance_name>
+        <merge_base/>
+        <name>sys_rest_message_fn_45b9f2b887f4db103d6bcbf5cebb3593</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn"><sys_rest_message_fn action="INSERT_OR_UPDATE"><authentication_type>inherit_from_parent</authentication_type><basic_auth_password/><basic_auth_profile/><basic_auth_user/><content>{&#13;
+  "contents": [&#13;
+    {&#13;
+      "parts": [&#13;
+        { "text": "Reply with OK." }&#13;
+      ]&#13;
+    }&#13;
+  ]&#13;
+}&#13;
+</content><function_name>Generate Content</function_name><http_method>post</http_method><lock>false</lock><oauth2_profile/><protocol_name/><qualified_name>Gemini Resume Parser [ Generate Content ]</qualified_name><rest_endpoint>https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent</rest_endpoint><rest_message display_value="Gemini Resume Parser">8a66b63487f4db103d6bcbf5cebb353c</rest_message><sys_class_name>sys_rest_message_fn</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-24 13:39:50</sys_created_on><sys_id>45b9f2b887f4db103d6bcbf5cebb3593</sys_id><sys_mod_count>0</sys_mod_count><sys_name>Generate Content</sys_name><sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package><sys_policy/><sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope><sys_update_name>sys_rest_message_fn_45b9f2b887f4db103d6bcbf5cebb3593</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-11-24 13:39:50</sys_updated_on><use_auth_mid_server/><use_basic_auth>false</use_basic_auth><use_mid_server/><use_mutual_auth>false</use_mutual_auth></sys_rest_message_fn></record_update>]]></payload>
+        <payload_hash>1787803206</payload_hash>
+        <record_name>Generate Content</record_name>
+        <reverted_from/>
+        <source>31dc8ef087b0db103d6bcbf5cebb3554</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 13:39:50</sys_created_on>
+        <sys_id>754a36f887f4db103d6bcbf5cebb3504</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a20dc8c2da0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-24 13:39:50</sys_updated_on>
+        <type>HTTP Method</type>
+        <update_guid>354a36f84ef4db109c5a0179b7c04203</update_guid>
+        <update_guid_history>354a36f84ef4db109c5a0179b7c04203:1787803206</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 11:30:46</sys_created_on>
+        <sys_db_object display_value="" name="sys_rest_message_fn">sys_rest_message_fn</sys_db_object>
+        <sys_id>75319d4ed6264f6a827bdf59e05e09f1</sys_id>
+        <sys_metadata>45b9f2b887f4db103d6bcbf5cebb3593</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Generate Content</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_scope_delete display_value="">430cca0cd10e4e949c5213e0d216f204</sys_scope_delete>
+        <sys_update_name>sys_rest_message_fn_45b9f2b887f4db103d6bcbf5cebb3593</sys_update_name>
+        <sys_update_version display_value="sys_rest_message_fn_45b9f2b887f4db103d6bcbf5cebb3593">754a36f887f4db103d6bcbf5cebb3504</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 11:30:46</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

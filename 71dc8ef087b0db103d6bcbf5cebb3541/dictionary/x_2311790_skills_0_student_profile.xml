@@ -1,27 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="2e9f0e3887b0db103d6bcbf5cebb35a8" label="Student Profile" max_length="40" name="x_2311790_skills_0_student_profile" type="collection">
+        <element choice="3" display="true" label="Embed Status" max_length="255" name="u_embed_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Pending" sequence="0" value="pending"/>
+                <element inactive_on_update="false" label="Failed" sequence="2" value="failed"/>
+                <element inactive_on_update="false" label="Parsed" sequence="1" value="parsed"/>
+            </choice>
+        </element>
+        <element label="Embedding Error" max_length="1000" name="u_embedding_error" type="string"/>
+        <element label="Parse Attempts" max_length="40" name="u_parse_attempts" type="integer"/>
         <element label="Embedding" max_length="8000" name="embedding" type="string"/>
         <element label="Headline" max_length="100" name="u_headline" type="string"/>
         <element label="Parsed Resume" max_length="4000" name="u_parsed_resume" type="string"/>
+        <element label="Parse Error" max_length="1000" name="u_parse_error" type="string"/>
+        <element label="Education" max_length="2000" name="u_education" type="string"/>
+        <element label="Embedding Model" max_length="100" name="u_embedding_model" type="string"/>
+        <element label="Embedding" max_length="8500" name="u_embedding" type="string"/>
+        <element label="Embedded At" max_length="40" name="u_embedded_at" type="date_time"/>
+        <element label="Embedding Version" max_length="40" name="u_embedding_version" type="string"/>
+        <element label="Parsed Attachment Sys ID" max_length="32" name="u_parsed_attachment_sys_id" type="string"/>
         <element label="User" mandatory="true" max_length="32" name="u_user" reference="sys_user" type="reference"/>
         <element choice="1" label="Parse Status" max_length="40" name="u_parse_status" type="choice">
             <choice>
-                <element inactive_on_update="false" label="Parsed" sequence="200" value="parsed"/>
                 <element inactive_on_update="false" label="Failed" sequence="300" value="failed"/>
+                <element inactive_on_update="false" label="Parsed" sequence="200" value="parsed"/>
                 <element inactive_on_update="false" label="Pending" sequence="100" value="pending"/>
             </choice>
         </element>
-        <element label="Parse Error" max_length="1000" name="u_parse_error" type="string"/>
-        <element label="Parse Attempts" max_length="40" name="u_parse_attempts" type="integer"/>
-        <element label="Parsed Attachment Sys ID" max_length="32" name="u_parsed_attachment_sys_id" type="string"/>
-        <element label="Education" max_length="2000" name="u_education" type="string"/>
-        <element label="Experience Years" name="u_experience_years" type="decimal"/>
+        <element label="Embedding Dim" max_length="40" name="u_embedding_dim" type="integer"/>
+        <element label="Experience Years" max_length="40" name="u_experience_years" type="decimal"/>
         <element label="Projects" max_length="4000" name="u_projects" type="string"/>
-        <element label="Embedding Model" max_length="100" name="u_embedding_model" type="string"/>
-        <element label="Embedding Version" max_length="40" name="u_embedding_version" type="string"/>
-        <element label="Embedded At" name="u_embedded_at" type="date_time"/>
-        <element label="Embedding Dim" name="u_embedding_dim" type="integer"/>
-        <element label="Embedding Error" max_length="1000" name="u_embedding_error" type="string"/>
         <element label="Embedded Attachment Sys ID" max_length="32" name="u_embedded_attachment_sys_id" type="string"/>
         <index name="index">
             <element name="u_user"/>

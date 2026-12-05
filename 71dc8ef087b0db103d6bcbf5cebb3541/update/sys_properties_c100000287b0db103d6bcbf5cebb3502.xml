@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_properties">
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_properties">
     <sys_properties action="INSERT_OR_UPDATE">
         <choices/>
         <description>Optional embedContent endpoint override for testing.</description>
@@ -20,7 +20,7 @@
         <sys_updated_by>admin</sys_updated_by>
         <sys_updated_on>2026-11-25 00:00:00</sys_updated_on>
         <type>string</type>
-        <value></value>
+        <value/>
         <write_roles/>
     </sys_properties>
     <sys_translated_text action="delete_multiple" query="documentkey=c100000287b0db103d6bcbf5cebb3502"/>

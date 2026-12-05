@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers">
+    <sys_rest_message_fn_headers action="DELETE">
+        <name>x-goog-api-key</name>
+        <rest_message_function display_value="">45b9f2b887f4db103d6bcbf5cebb3593</rest_message_function>
+        <sys_class_name>sys_rest_message_fn_headers</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 13:39:50</sys_created_on>
+        <sys_id>40d976b887f4db103d6bcbf5cebb3533</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x-goog-api-key</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_rest_message_fn_headers_40d976b887f4db103d6bcbf5cebb3533</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-24 13:39:50</sys_updated_on>
+        <value/>
+    </sys_rest_message_fn_headers>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</application>
+        <file_path/>
+        <instance_id>84fae0083ba897d4677f04e0b5e45ad5</instance_id>
+        <instance_name>dev479485</instance_name>
+        <merge_base/>
+        <name>sys_rest_message_fn_headers_40d976b887f4db103d6bcbf5cebb3533</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers"><sys_rest_message_fn_headers action="INSERT_OR_UPDATE"><name>x-goog-api-key</name><rest_message_function display_value="">45b9f2b887f4db103d6bcbf5cebb3593</rest_message_function><sys_class_name>sys_rest_message_fn_headers</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-24 13:39:50</sys_created_on><sys_id>40d976b887f4db103d6bcbf5cebb3533</sys_id><sys_mod_count>0</sys_mod_count><sys_name>x-goog-api-key</sys_name><sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package><sys_policy/><sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope><sys_update_name>sys_rest_message_fn_headers_40d976b887f4db103d6bcbf5cebb3533</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-11-24 13:39:50</sys_updated_on><value/></sys_rest_message_fn_headers></record_update>]]></payload>
+        <payload_hash>326513613</payload_hash>
+        <record_name>x-goog-api-key</record_name>
+        <reverted_from/>
+        <source>31dc8ef087b0db103d6bcbf5cebb3554</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 13:39:50</sys_created_on>
+        <sys_id>714a36f887f4db103d6bcbf5cebb3500</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a20dc8c2b20000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-24 13:39:50</sys_updated_on>
+        <type>HTTP Headers</type>
+        <update_guid>314af2f820f4db1006144f12756adcff</update_guid>
+        <update_guid_history>314af2f820f4db1006144f12756adcff:326513613</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 11:30:46</sys_created_on>
+        <sys_db_object display_value="" name="sys_rest_message_fn_headers">sys_rest_message_fn_headers</sys_db_object>
+        <sys_id>2b12cf931c8e423e8e584d1f2bc7fee4</sys_id>
+        <sys_metadata>40d976b887f4db103d6bcbf5cebb3533</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x-goog-api-key</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_scope_delete display_value="">430cca0cd10e4e949c5213e0d216f204</sys_scope_delete>
+        <sys_update_name>sys_rest_message_fn_headers_40d976b887f4db103d6bcbf5cebb3533</sys_update_name>
+        <sys_update_version display_value="sys_rest_message_fn_headers_40d976b887f4db103d6bcbf5cebb3533">714a36f887f4db103d6bcbf5cebb3500</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 11:30:46</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

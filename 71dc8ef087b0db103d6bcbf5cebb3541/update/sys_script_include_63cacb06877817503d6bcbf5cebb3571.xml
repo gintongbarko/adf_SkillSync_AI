@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.ResumeParser</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>ResumeParser</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ResumeParser = Class.create();
+ResumeParser.prototype = {
+    initialize: function() {
+        this.endpoint = 'https://generativelanguage.googleapis.com' +
+            '/v1beta/models/gemini-3.5-flash-lite:generateContent';
+    },
+
+    parseResumeAttachment: function(tableName, recordSysId) {
+        try {
+            if (!tableName || !recordSysId || !/^[0-9a-f]{32}$/i.test(recordSysId)) {
+                gs.warn('ResumeParser: Invalid table name or record sys_id.');
+                return null;
+            }
+
+            // Check that the table exists and the current user can read the record.
+            var parentGr = new GlideRecordSecure(tableName);
+            if (!parentGr.isValid() || !parentGr.get(recordSysId) || !parentGr.canRead()) {
+                gs.warn('ResumeParser: Table or readable record not found.');
+                return null;
+            }
+
+            // Keep the API key local to this method—not on the Script Include instance.
+            var apiKey = gs.getProperty('x_2311790_skills_0.gemini_api_key');
+            if (!apiKey) {
+                gs.error('ResumeParser: Gemini API key property is missing.');
+                return null;
+            }
+
+            // Find the most recent PDF attachment on this record.
+            var attGr = new GlideRecordSecure('sys_attachment');
+            attGr.addQuery('table_name', tableName);
+            attGr.addQuery('table_sys_id', recordSysId);
+            attGr.addQuery('content_type', 'application/pdf');
+            attGr.orderByDesc('sys_created_on');
+            attGr.setLimit(1);
+            attGr.query();
+
+            if (!attGr.next() || !attGr.canRead()) {
+                gs.warn('ResumeParser: No readable PDF attachment found.');
+                return null;
+            }
+
+			var gsa = new GlideSysAttachment();
+			var pdfBase64 = gsa.getContentBase64(attGr);
+            if (!pdfBase64) {
+                gs.error('ResumeParser: Could not read PDF attachment.');
+                return null;
+            }
+
+            var payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: 'You are an accurate resume parser. Extract only facts explicitly present in the attached PDF. Do not invent skills, roles, or experience.'
+                    }]
+                },
+                contents: [{
+                    role: 'user',
+                    parts: [
+                        {
+                            inlineData: {
+                                mimeType: 'application/pdf',
+                                data: pdfBase64
+                            }
+                        },
+                        {
+                            text: 'Extract a short professional headline and a factual parsed_resume summary, including key skills and experience.'
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    temperature: 0.1,
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            headline: {
+                                type: 'STRING',
+                                description: 'Short professional headline.'
+                            },
+                            parsed_resume: {
+                                type: 'STRING',
+                                description: 'Concise factual summary of the candidate’s background, experience, and technical skills.'
+                            }
+                        },
+                        required: ['headline', 'parsed_resume'],
+                        propertyOrdering: ['headline', 'parsed_resume']
+                    }
+                }
+            };
+
+            var request = new sn_ws.RESTMessageV2();
+            request.setEndpoint(this.endpoint);
+            request.setHttpMethod('POST');
+            request.setRequestHeader('Content-Type', 'application/json');
+            request.setRequestHeader('x-goog-api-key', apiKey);
+            request.setRequestBody(JSON.stringify(payload));
+
+            var response = request.execute();
+            var status = response.getStatusCode();
+
+            if (status !== 200) {
+                // Avoid logging the response body or request; it may contain sensitive data.
+                gs.error('ResumeParser: API returned HTTP status ' + status + '.');
+                return null;
+            }
+
+            var parsedResponse = JSON.parse(response.getBody());
+            var candidate = parsedResponse.candidates && parsedResponse.candidates[0];
+            var part = candidate && candidate.content && candidate.content.parts && candidate.content.parts[0];
+
+            if (!part || !part.text) {
+                gs.error('ResumeParser: Response did not contain expected text.');
+                return null;
+            }
+
+            return JSON.parse(part.text);
+
+        } catch (ex) {
+            gs.error('ResumeParser exception: ' + ex.message);
+            return null;
+        }
+    },
+
+    type: 'ResumeParser'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 12:05:11</sys_created_on>
+        <sys_id>63cacb06877817503d6bcbf5cebb3571</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>ResumeParser</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_63cacb06877817503d6bcbf5cebb3571</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 12:44:27</sys_updated_on>
+    </sys_script_include>
+</record_update>

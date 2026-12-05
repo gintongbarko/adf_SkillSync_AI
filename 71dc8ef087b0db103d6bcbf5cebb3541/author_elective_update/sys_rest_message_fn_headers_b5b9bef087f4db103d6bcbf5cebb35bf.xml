@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers">
+    <sys_rest_message_fn_headers action="DELETE">
+        <name>Content-Type</name>
+        <rest_message_function display_value="">45b9f2b887f4db103d6bcbf5cebb3593</rest_message_function>
+        <sys_class_name>sys_rest_message_fn_headers</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 13:39:50</sys_created_on>
+        <sys_id>b5b9bef087f4db103d6bcbf5cebb35bf</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Content-Type</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_rest_message_fn_headers_b5b9bef087f4db103d6bcbf5cebb35bf</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-24 13:39:50</sys_updated_on>
+        <value>application/json</value>
+    </sys_rest_message_fn_headers>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</application>
+        <file_path/>
+        <instance_id>84fae0083ba897d4677f04e0b5e45ad5</instance_id>
+        <instance_name>dev479485</instance_name>
+        <merge_base/>
+        <name>sys_rest_message_fn_headers_b5b9bef087f4db103d6bcbf5cebb35bf</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message_fn_headers"><sys_rest_message_fn_headers action="INSERT_OR_UPDATE"><name>Content-Type</name><rest_message_function display_value="">45b9f2b887f4db103d6bcbf5cebb3593</rest_message_function><sys_class_name>sys_rest_message_fn_headers</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-24 13:39:50</sys_created_on><sys_id>b5b9bef087f4db103d6bcbf5cebb35bf</sys_id><sys_mod_count>0</sys_mod_count><sys_name>Content-Type</sys_name><sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package><sys_policy/><sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope><sys_update_name>sys_rest_message_fn_headers_b5b9bef087f4db103d6bcbf5cebb35bf</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-11-24 13:39:50</sys_updated_on><value>application/json</value></sys_rest_message_fn_headers></record_update>]]></payload>
+        <payload_hash>-931908931</payload_hash>
+        <record_name>Content-Type</record_name>
+        <reverted_from/>
+        <source>31dc8ef087b0db103d6bcbf5cebb3554</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-24 13:39:50</sys_created_on>
+        <sys_id>794af2b887f4db103d6bcbf5cebb359c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a20dc8c2890000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-24 13:39:50</sys_updated_on>
+        <type>HTTP Headers</type>
+        <update_guid>394af2b80cf4db10f77162dd6a6c769b</update_guid>
+        <update_guid_history>394af2b80cf4db10f77162dd6a6c769b:-931908931</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-27 11:30:46</sys_created_on>
+        <sys_db_object display_value="" name="sys_rest_message_fn_headers">sys_rest_message_fn_headers</sys_db_object>
+        <sys_id>68529252c9904ef8a21fd5d775835c40</sys_id>
+        <sys_metadata>b5b9bef087f4db103d6bcbf5cebb35bf</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Content-Type</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_scope_delete display_value="">430cca0cd10e4e949c5213e0d216f204</sys_scope_delete>
+        <sys_update_name>sys_rest_message_fn_headers_b5b9bef087f4db103d6bcbf5cebb35bf</sys_update_name>
+        <sys_update_version display_value="sys_rest_message_fn_headers_b5b9bef087f4db103d6bcbf5cebb35bf">794af2b887f4db103d6bcbf5cebb359c</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-27 11:30:46</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

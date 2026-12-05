@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="b35a878387fcdb503d6bcbf5cebb350a" label="Internship Posting" max_length="40" name="x_2311790_skills_0_internship_posting" type="collection">
+        <element choice="3" default="open" label="Status" max_length="40" name="u_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Closed" sequence="1" value="closed"/>
+                <element inactive_on_update="false" label="Open" sequence="0" value="open"/>
+                <element inactive_on_update="false" label="Draft" sequence="2" value="draft"/>
+            </choice>
+        </element>
+        <element label="Description" max_length="3000" name="u_description" type="string"/>
+        <element label="Required Skills" max_length="2000" name="u_required_skills" type="string"/>
+        <element label="Embedding" max_length="8000" name="u_embedding" type="string"/>
+        <element attributes="edge_encryption_enabled=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element label="Short Description" max_length="500" name="u_short_description" type="string"/>
+        <element label="Title" max_length="100" name="u_title" type="string"/>
+        <element choice="3" label="Embedding Status" max_length="40" name="u_embedding_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Parsed" sequence="1" value="parsed"/>
+                <element inactive_on_update="false" label="Pending" sequence="0" value="pending"/>
+                <element inactive_on_update="false" label="Failed" sequence="2" value="failed"/>
+            </choice>
+        </element>
+    </element>
+</database>

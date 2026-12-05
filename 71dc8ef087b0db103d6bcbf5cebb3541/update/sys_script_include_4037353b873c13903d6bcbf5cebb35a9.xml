@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.InternshipMatchService </api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>InternshipMatchService </name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var InternshipMatchService = Class.create();
+InternshipMatchService.prototype = {
+    initialize: function() {},
+
+    findMatches: function(studentUserSysId, limit) {
+        var response = { matches: [], error: '' };
+
+        if (!gs.hasRole('student') && !gs.hasRole('student_profile_user')) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        if (!studentUserSysId) {
+            studentUserSysId = gs.getUserID();
+        }
+
+        if (studentUserSysId !== gs.getUserID()) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        if (!limit) {
+            limit = 5;
+        }
+
+        var profile = this._getProfile(studentUserSysId);
+        if (!profile) {
+            response.error = 'profile_not_found';
+            return response;
+        }
+
+        var resume = profile.getValue('u_parsed_resume');
+        if (!resume) {
+            response.error = 'resume_not_parsed';
+            return response;
+        }
+
+        var apiKey = gs.getProperty('x_2311790_skills_0.openai_api_key');
+        if (!apiKey) {
+            response.error = 'matching_not_configured';
+            return response;
+        }
+
+        var applied = this._getAppliedPostingIds(studentUserSysId);
+        var postings = this._getOpenPostings(applied);
+        if (!postings.length) {
+            response.error = 'no_postings';
+            return response;
+        }
+
+        var ranked = this._rankWithOpenAI(resume, postings, limit, apiKey);
+        if (ranked.error) {
+            response.error = ranked.error;
+            return response;
+        }
+
+        response.matches = ranked.matches;
+        return response;
+    },
+
+    _getProfile: function(userSysId) {
+        var profile = new GlideRecord('x_2311790_skills_0_student_profile');
+        profile.addQuery('u_user', userSysId);
+        profile.orderByDesc('sys_updated_on');
+        profile.setLimit(1);
+        profile.query();
+        if (profile.next()) {
+            return profile;
+        }
+        return null;
+    },
+
+    _getAppliedPostingIds: function(userSysId) {
+        var applied = {};
+        var gr = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        gr.addQuery('student_id', userSysId);
+        gr.addQuery('status', 'NOT IN', 'withdrawn,rejected');
+        gr.query();
+        while (gr.next()) {
+            applied[gr.getValue('internship_id')] = true;
+        }
+        return applied;
+    },
+
+    _getOpenPostings: function(applied) {
+        var postings = [];
+        var gr = new GlideRecord('x_2311790_skills_0_internship_posting');
+        gr.addQuery('u_status', 'open');
+        gr.orderBy('u_title');
+        gr.query();
+        while (gr.next()) {
+            var postingId = gr.getUniqueValue();
+            if (applied[postingId]) {
+                continue;
+            }
+            postings.push({
+                posting_id: postingId,
+                title: gr.getValue('u_title'),
+                description: gr.getValue('u_description'),
+                short_description: gr.getValue('u_short_description'),
+                required_skills: gr.getValue('u_required_skills')
+            });
+        }
+        return postings;
+    },
+
+    _rankWithOpenAI: function(resume, postings, limit, apiKey) {
+        var model = gs.getProperty('x_2311790_skills_0.openai_model') || 'gpt-4o-mini';
+        var candidates = [];
+        var i;
+        for (i = 0; i < postings.length; i++) {
+            candidates.push({
+                posting_id: postings[i].posting_id,
+                title: postings[i].title,
+                description: this._truncate(postings[i].description, 1500)
+            });
+        }
+
+        var systemPrompt = 'You are an internship matching assistant. Compare the ' +
+            'candidate resume with each internship posting description and score each ' +
+            'posting from 0 to 100 for fit. Return ONLY JSON shaped as ' +
+            '{"matches":[{"posting_id":"<id>","score":<0-100>,"reason":"<one sentence>"}]}. ' +
+            'Order by score descending and return at most ' + limit + ' matches. ' +
+            'Only use posting_id values that were provided.';
+        var userPrompt = 'RESUME:\n' + this._truncate(resume, 4000) +
+            '\n\nPOSTINGS:\n' + JSON.stringify(candidates);
+
+        var payload = {
+            model: model,
+            temperature: 0,
+            response_format: { type: 'json_object' },
+            messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userPrompt }
+            ]
+        };
+
+        var result = this._postJson('https://api.openai.com/v1/chat/completions', payload, apiKey);
+        if (result.error) {
+            return { matches: [], error: result.error };
+        }
+
+        var parsed = null;
+        try {
+            var envelope = JSON.parse(result.body);
+            var content = envelope.choices[0].message.content;
+            parsed = JSON.parse(this._stripFences(content));
+        } catch (e) {
+            return { matches: [], error: 'matching_failed' };
+        }
+
+        var byId = {};
+        for (i = 0; i < postings.length; i++) {
+            byId[postings[i].posting_id] = postings[i];
+        }
+
+        var matches = [];
+        var list = parsed && parsed.matches ? parsed.matches : [];
+        for (i = 0; i < list.length; i++) {
+            var posting = byId[list[i].posting_id];
+            if (!posting) {
+                continue;
+            }
+            matches.push({
+                posting_id: posting.posting_id,
+                title: posting.title,
+                short_description: posting.short_description,
+                required_skills: posting.required_skills,
+                score: list[i].score,
+                reason: list[i].reason
+            });
+        }
+
+        matches.sort(function(a, b) {
+            return b.score - a.score;
+        });
+        if (matches.length > limit) {
+            matches = matches.slice(0, limit);
+        }
+
+        return { matches: matches, error: '' };
+    },
+
+    _postJson: function(endpoint, payload, apiKey) {
+        try {
+            var request = new sn_ws.RESTMessageV2();
+            request.setHttpMethod('post');
+            request.setEndpoint(endpoint);
+            request.setRequestHeader('Content-Type', 'application/json');
+            request.setRequestHeader('Authorization', 'Bearer ' + apiKey);
+            request.setRequestBody(JSON.stringify(payload));
+            var response = request.execute();
+            if (response.getStatusCode() !== 200) {
+                return { body: '', error: 'matching_failed' };
+            }
+            return { body: response.getBody(), error: '' };
+        } catch (e) {
+            return { body: '', error: 'matching_failed' };
+        }
+    },
+
+    _truncate: function(value, max) {
+        if (!value) {
+            return '';
+        }
+        if (value.length <= max) {
+            return value;
+        }
+        return value.substring(0, max) + '...';
+    },
+
+    _stripFences: function(content) {
+        if (!content) {
+            return '';
+        }
+        var text = content.replace(/^\s+|\s+$/g, '');
+        if (text.indexOf('```') === 0) {
+            text = text.replace(/^```[a-zA-Z]*/, '');
+            text = text.replace(/```$/, '');
+        }
+        return text.replace(/^\s+|\s+$/g, '');
+    },
+
+    type: 'InternshipMatchService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-03 16:28:53</sys_created_on>
+        <sys_id>4037353b873c13903d6bcbf5cebb35a9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>InternshipMatchService </sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_4037353b873c13903d6bcbf5cebb35a9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-03 16:28:53</sys_updated_on>
+    </sys_script_include>
+</record_update>

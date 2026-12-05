@@ -28,9 +28,6 @@
             <sys_user/>
             <type/>
         </sys_ui_element>
-                <sys_ui_element action="DELETE">
-            <sys_id>329562748774db103d6bcbf5cebb352b</sys_id>
-        </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>u_parse_status</element>
             <position>2</position>
@@ -44,9 +41,6 @@
             <sys_updated_on>2026-11-24 12:09:31</sys_updated_on>
             <sys_user/>
             <type/>
-        </sys_ui_element>
-        <sys_ui_element action="DELETE">
-            <sys_id>3e9562748774db103d6bcbf5cebb352c</sys_id>
         </sys_ui_element>
         <sys_ui_section action="INSERT_OR_UPDATE">
             <caption/>

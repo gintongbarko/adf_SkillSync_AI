@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="f8d19a7c87b0db103d6bcbf5cebb3590" extends="task" label="Internship" max_length="40" name="x_2311790_skills_0_internship" type="collection">
+        <element label="Embedded At" max_length="40" name="u_embedded_at" type="date_time"/>
+        <element label="Embedding Model" max_length="100" name="u_embedding_model" type="string"/>
         <element label="Embedding" max_length="8000" name="u_embedding" type="string"/>
+        <element label="Preferred Skills" max_length="2000" name="u_preferred_skills" type="string"/>
+        <element label="Embedding Dim" max_length="40" name="u_embedding_dim" type="integer"/>
+        <element label="Min Experience Years" max_length="40" name="u_min_experience_years" type="decimal"/>
         <element label="Org" max_length="32" name="u_org" reference="sys_user_group" type="reference"/>
+        <element label="Embedding Error" max_length="1000" name="u_embedding_error" type="string"/>
         <element choice="1" label="Status" max_length="40" name="u_status" type="choice">
             <choice>
-                <element inactive_on_update="false" label="Posted" sequence="200" value="posted"/>
-                <element inactive_on_update="false" label="Draft" sequence="100" value="draft"/>
                 <element inactive_on_update="false" label="Closed" sequence="300" value="closed"/>
+                <element inactive_on_update="false" label="Draft" sequence="100" value="draft"/>
+                <element inactive_on_update="false" label="Posted" sequence="200" value="posted"/>
             </choice>
         </element>
         <element label="Requirements" max_length="4000" name="u_requirements" type="string"/>
-        <element label="Required Skills" max_length="2000" name="u_required_skills" type="string"/>
-        <element label="Preferred Skills" max_length="2000" name="u_preferred_skills" type="string"/>
-        <element label="Min Experience Years" name="u_min_experience_years" type="decimal"/>
-        <element label="Embedding Model" max_length="100" name="u_embedding_model" type="string"/>
         <element label="Embedding Version" max_length="40" name="u_embedding_version" type="string"/>
-        <element label="Embedded At" name="u_embedded_at" type="date_time"/>
-        <element label="Embedding Dim" name="u_embedding_dim" type="integer"/>
-        <element label="Embedding Error" max_length="1000" name="u_embedding_error" type="string"/>
+        <element label="Required Skills" max_length="2000" name="u_required_skills" type="string"/>
     </element>
 </database>

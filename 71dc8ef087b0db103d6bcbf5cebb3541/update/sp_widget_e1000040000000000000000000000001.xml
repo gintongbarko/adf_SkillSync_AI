@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[]]></client_script>
+        <client_script/>
         <controller_as>c</controller_as>
-        <css><![CDATA[.skillsync-role-header {
+        <css>.skillsync-role-header {
   margin-bottom: 18px;
   padding: 16px;
   border: 1px solid #c8d8de;
@@ -19,7 +19,7 @@
   margin: 8px 0 0;
   padding-left: 18px;
 }
-]]></css>
+</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description>Step 5 role-aware greeting for the SkillSync dashboard.</description>
@@ -94,5 +94,4 @@
   </ul>
 </div>]]></template>
     </sp_widget>
-    <sys_translated_text action="delete_multiple" query="documentkey=e1000040000000000000000000000001"/>
 </record_update>
