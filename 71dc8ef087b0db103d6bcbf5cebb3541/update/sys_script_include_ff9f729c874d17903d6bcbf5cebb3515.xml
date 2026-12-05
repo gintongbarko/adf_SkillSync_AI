@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.InternshipAuthorization</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>InternshipAuthorization</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var InternshipAuthorization = Class.create();
+InternshipAuthorization.prototype = {
+    initialize: function() {},
+
+    canViewApplication: function(userId, applicationId) {
+        if (!userId || !applicationId) {
+            return false;
+        }
+        if (this.isApplicationOwner(userId, applicationId)) {
+            return true;
+        }
+        return this.canReviewApplication(userId, applicationId);
+    },
+
+    canReviewApplication: function(userId, applicationId) {
+        if (!userId || !applicationId) {
+            return false;
+        }
+        if (!this._isOrgHead(userId)) {
+            return false;
+        }
+        var application = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        if (!application.get(applicationId)) {
+            return false;
+        }
+        return this._isPostingOwner(userId, application.getValue('internship_id'));
+    },
+
+    canManageOffer: function(userId, offerId) {
+        if (!userId || !offerId) {
+            return false;
+        }
+        if (!this._isOrgHead(userId)) {
+            return false;
+        }
+        var offer = new GlideRecord('x_2311790_skills_0_internship_offer');
+        if (!offer.get(offerId)) {
+            return false;
+        }
+        return this.canReviewApplication(userId, offer.getValue('u_application'));
+    },
+
+    isApplicationOwner: function(userId, applicationId) {
+        if (!userId || !applicationId) {
+            return false;
+        }
+        var application = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        if (!application.get(applicationId)) {
+            return false;
+        }
+        return application.getValue('student_id') === userId;
+    },
+
+    _isPostingOwner: function(userId, postingId) {
+        if (!postingId) {
+            return false;
+        }
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        if (!posting.get(postingId)) {
+            return false;
+        }
+        return posting.getValue('sys_created_by') === this._getUserName(userId);
+    },
+
+    _isOrgHead: function(userId) {
+        return this._hasRole(userId, 'org_head') ||
+            this._hasRole(userId, 'x_2311790_skills_0.org_head');
+    },
+
+    _hasRole: function(userId, roleName) {
+        if (!userId || !roleName) {
+            return false;
+        }
+        var role = new GlideRecord('sys_user_role');
+        role.addQuery('name', roleName);
+        role.setLimit(1);
+        role.query();
+        if (!role.next()) {
+            return false;
+        }
+        var hasRole = new GlideRecord('sys_user_has_role');
+        hasRole.addQuery('user', userId);
+        hasRole.addQuery('role', role.getUniqueValue());
+        hasRole.setLimit(1);
+        hasRole.query();
+        return hasRole.next();
+    },
+
+    _getUserName: function(userId) {
+        if (!userId) {
+            return '';
+        }
+        var user = new GlideRecord('sys_user');
+        if (user.get(userId)) {
+            return user.getValue('user_name');
+        }
+        return '';
+    },
+
+    type: 'InternshipAuthorization'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 11:02:14</sys_created_on>
+        <sys_id>ff9f729c874d17903d6bcbf5cebb3515</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>InternshipAuthorization</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_ff9f729c874d17903d6bcbf5cebb3515</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 11:02:14</sys_updated_on>
+    </sys_script_include>
+</record_update>

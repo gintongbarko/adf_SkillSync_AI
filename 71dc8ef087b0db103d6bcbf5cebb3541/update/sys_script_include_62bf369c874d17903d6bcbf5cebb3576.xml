@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.InternshipApplicationService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>InternshipApplicationService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var InternshipApplicationService = Class.create();
+InternshipApplicationService.prototype = {
+    initialize: function() {},
+
+    submit: function(postingId, applicationData) {
+        var studentId = gs.getUserID();
+
+        if (!studentId || !postingId) {
+            return this._result(false, '', 'INVALID_INPUT', 'A posting is required.');
+        }
+
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        if (!posting.get(postingId)) {
+            return this._result(false, '', 'POSTING_NOT_FOUND', 'This posting no longer exists.');
+        }
+
+        if (posting.getValue('u_status') !== 'open') {
+            return this._result(false, '', 'POSTING_CLOSED', 'This posting is not open for applications.');
+        }
+
+        if (this.checkDuplicate(postingId, studentId)) {
+            return this._result(false, '', 'DUPLICATE', 'You have already applied to this posting.');
+        }
+
+        var profile = this._getProfile(studentId);
+        if (!profile) {
+            return this._result(false, '', 'PROFILE_MISSING', 'Create your student profile before applying.');
+        }
+
+        if (!this._getResumeAttachmentId(profile.getUniqueValue(), profile)) {
+            return this._result(false, '', 'RESUME_REQUIRED', 'Upload a resume before applying.');
+        }
+
+        var application = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        application.initialize();
+        application.setValue('student_id', studentId);
+        application.setValue('internship_id', postingId);
+        application.setValue('status', 'pending_review');
+        var applicationId = application.insert();
+
+        if (!applicationId) {
+            return this._result(false, '', 'CREATE_FAILED', 'The application could not be saved.');
+        }
+
+        return this._result(true, applicationId, '', 'Application submitted.');
+    },
+
+    checkDuplicate: function(postingId, studentId) {
+        if (!postingId || !studentId) {
+            return false;
+        }
+        var existing = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        existing.addQuery('student_id', studentId);
+        existing.addQuery('internship_id', postingId);
+        existing.addQuery('status', 'NOT IN', 'withdrawn,rejected');
+        existing.setLimit(1);
+        existing.query();
+        return existing.next();
+    },
+
+    getForCurrentStudent: function() {
+        var studentId = gs.getUserID();
+        var response = {
+            ok: true,
+            applications: [],
+            code: '',
+            message: ''
+        };
+
+        if (!studentId) {
+            return this._resultList(false, [], 'NOT_AUTHENTICATED', 'You must be signed in.');
+        }
+
+        var gr = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        gr.addQuery('student_id', studentId);
+        gr.orderByDesc('sys_created_on');
+        gr.query();
+        while (gr.next()) {
+            var applicationId = gr.getUniqueValue();
+            var postingId = gr.getValue('internship_id');
+            var postingTitle = '';
+            var postingStatus = '';
+
+            var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+            if (posting.get(postingId)) {
+                postingTitle = posting.getValue('u_title');
+                postingStatus = posting.getValue('u_status');
+            }
+
+            var offer = this._getOfferForApplication(applicationId);
+            response.applications.push({
+                application_id: applicationId,
+                posting_id: postingId,
+                posting_title: postingTitle,
+                posting_status: postingStatus,
+                status: gr.getValue('status'),
+                decided_at: gr.getValue('decided_at'),
+                created_on: gr.getValue('sys_created_on'),
+                offer_id: offer ? offer.getUniqueValue() : '',
+                offer_status: offer ? offer.getValue('u_status') : ''
+            });
+        }
+
+        return response;
+    },
+
+    createApplication: function(studentUserSysId, postingSysId) {
+        var response = { application_id: '', status: '', error: '' };
+
+        if (!studentUserSysId || !postingSysId) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        if (studentUserSysId !== gs.getUserID() && !gs.hasRole('org_head')) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        if (!posting.get(postingSysId) || posting.getValue('u_status') !== 'open') {
+            response.error = 'posting_closed';
+            return response;
+        }
+
+        var existing = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        existing.addQuery('student_id', studentUserSysId);
+        existing.addQuery('internship_id', postingSysId);
+        existing.addQuery('status', 'NOT IN', 'withdrawn,rejected');
+        existing.setLimit(1);
+        existing.query();
+        if (existing.next()) {
+            response.error = 'already_applied';
+            return response;
+        }
+
+        var application = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        application.initialize();
+        application.setValue('student_id', studentUserSysId);
+        application.setValue('internship_id', postingSysId);
+        application.setValue('status', 'pending_review');
+        var applicationId = application.insert();
+
+        response.application_id = applicationId;
+        response.status = 'pending_review';
+
+        var ownerId = this._getUserIdByLogin(posting.getValue('sys_created_by'));
+        if (ownerId) {
+            this._createNotification(
+                ownerId,
+                'application_submitted',
+                this._getUserName(studentUserSysId) + ' applied to ' + posting.getValue('u_title') + '.',
+                applicationId
+            );
+        }
+
+        return response;
+    },
+
+    listMyPostings: function() {
+        var response = { postings: [], error: '' };
+
+        if (!gs.hasRole('org_head')) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        posting.addQuery('sys_created_by', gs.getUserName());
+        posting.orderBy('u_title');
+        posting.query();
+        while (posting.next()) {
+            var postingId = posting.getUniqueValue();
+            response.postings.push({
+                posting_id: postingId,
+                title: posting.getValue('u_title'),
+                status: posting.getValue('u_status'),
+                pending_count: this._countApplications(postingId, 'pending_review')
+            });
+        }
+
+        return response;
+    },
+
+    listPostingApplications: function(postingId) {
+        var response = {
+            posting_id: postingId,
+            title: '',
+            posting_status: '',
+            applications: [],
+            error: ''
+        };
+
+        if (!gs.hasRole('org_head')) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        if (!postingId) {
+            response.error = 'not_found';
+            return response;
+        }
+
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        if (!posting.get(postingId)) {
+            response.error = 'not_found';
+            return response;
+        }
+
+        if (posting.getValue('sys_created_by') !== gs.getUserName()) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        response.title = posting.getValue('u_title');
+        response.posting_status = posting.getValue('u_status');
+
+        var gr = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        gr.addQuery('internship_id', postingId);
+        gr.orderByDesc('sys_created_on');
+        gr.query();
+        while (gr.next()) {
+            var studentId = gr.getValue('student_id');
+            var profile = this._getProfile(studentId);
+            var profileId = profile ? profile.getUniqueValue() : '';
+            response.applications.push({
+                application_id: gr.getUniqueValue(),
+                student_id: studentId,
+                student_name: this._getUserName(studentId),
+                status: gr.getValue('status'),
+                decided_at: gr.getValue('decided_at'),
+                created_on: gr.getValue('sys_created_on'),
+                profile_id: profileId,
+                resume_attachment_id: this._getResumeAttachmentId(profileId, profile)
+            });
+        }
+
+        return response;
+    },
+
+    togglePostingStatus: function(postingId) {
+        var response = { posting_id: postingId, status: '', error: '' };
+
+        if (!gs.hasRole('org_head')) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        if (!postingId) {
+            response.error = 'not_found';
+            return response;
+        }
+
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        if (!posting.get(postingId)) {
+            response.error = 'not_found';
+            return response;
+        }
+
+        if (posting.getValue('sys_created_by') !== gs.getUserName()) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        var nextStatus = posting.getValue('u_status') === 'open' ? 'closed' : 'open';
+        posting.setValue('u_status', nextStatus);
+        posting.update();
+
+        response.status = nextStatus;
+        return response;
+    },
+
+    review: function(applicationId, decision) {
+        var response = { application_id: '', status: '', error: '' };
+
+        if (!gs.hasRole('org_head')) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        if (!applicationId) {
+            response.error = 'not_found';
+            return response;
+        }
+
+        if (decision !== 'approved' && decision !== 'rejected') {
+            response.error = 'invalid_decision';
+            return response;
+        }
+
+        var gr = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        if (!gr.get(applicationId)) {
+            response.error = 'not_found';
+            return response;
+        }
+
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        if (!posting.get(gr.getValue('internship_id')) || posting.getValue('sys_created_by') !== gs.getUserName()) {
+            response.error = 'not_authorized';
+            return response;
+        }
+
+        if (gr.getValue('status') !== 'pending_review') {
+            response.error = 'invalid_state';
+            response.application_id = applicationId;
+            response.status = gr.getValue('status');
+            return response;
+        }
+
+        gr.setValue('status', decision);
+        gr.setValue('decided_at', gs.nowDateTime());
+        gr.update();
+
+        this._createNotification(
+            gr.getValue('student_id'),
+            'application_decided',
+            'Your application for ' + posting.getValue('u_title') + ' was ' + decision + '.',
+            applicationId
+        );
+
+        response.application_id = applicationId;
+        response.status = decision;
+        return response;
+    },
+
+    listOpenPostings: function(studentUserSysId) {
+        var response = { postings: [], error: '' };
+
+        if (!studentUserSysId) {
+            studentUserSysId = gs.getUserID();
+        }
+
+        var activeByPosting = {};
+        var applications = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        applications.addQuery('student_id', studentUserSysId);
+        applications.addQuery('status', 'NOT IN', 'withdrawn,rejected');
+        applications.query();
+        while (applications.next()) {
+            activeByPosting[applications.getValue('internship_id')] = true;
+        }
+
+        var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+        posting.addQuery('u_status', 'open');
+        posting.orderBy('u_title');
+        posting.query();
+        while (posting.next()) {
+            var postingId = posting.getUniqueValue();
+            response.postings.push({
+                posting_id: postingId,
+                title: posting.getValue('u_title'),
+                short_description: posting.getValue('u_short_description'),
+                description: posting.getValue('u_description'),
+                required_skills: posting.getValue('u_required_skills'),
+                applied: activeByPosting[postingId] === true
+            });
+        }
+
+        return response;
+    },
+
+    _getOfferForApplication: function(applicationId) {
+        if (!applicationId) {
+            return null;
+        }
+        var offer = new GlideRecord('x_2311790_skills_0_internship_offer');
+        offer.addQuery('u_application', applicationId);
+        offer.orderByDesc('sys_created_on');
+        offer.setLimit(1);
+        offer.query();
+        if (offer.next()) {
+            return offer;
+        }
+        return null;
+    },
+
+    _result: function(ok, recordId, code, message) {
+        return { ok: ok, recordId: recordId, code: code, message: message };
+    },
+
+    _resultList: function(ok, applications, code, message) {
+        return { ok: ok, applications: applications, code: code, message: message };
+    },
+
+    _getUserName: function(userSysId) {
+        if (!userSysId) {
+            return '';
+        }
+        var user = new GlideRecord('sys_user');
+        if (user.get(userSysId)) {
+            return user.getDisplayValue('name');
+        }
+        return '';
+    },
+
+    _getProfile: function(userSysId) {
+        if (!userSysId) {
+            return null;
+        }
+        var profile = new GlideRecord('x_2311790_skills_0_student_profile');
+        profile.addQuery('u_user', userSysId);
+        profile.orderByDesc('sys_updated_on');
+        profile.setLimit(1);
+        profile.query();
+        if (profile.next()) {
+            return profile;
+        }
+        return null;
+    },
+
+    _getResumeAttachmentId: function(profileId, profile) {
+        if (profile) {
+            var parsedId = profile.getValue('u_parsed_attachment_sys_id');
+            if (parsedId) {
+                return parsedId;
+            }
+        }
+
+        if (profileId) {
+            var attachment = new GlideRecord('sys_attachment');
+            attachment.addQuery('table_name', 'x_2311790_skills_0_student_profile');
+            attachment.addQuery('table_sys_id', profileId);
+            attachment.addQuery('content_type', 'application/pdf');
+            attachment.orderByDesc('sys_created_on');
+            attachment.setLimit(1);
+            attachment.query();
+            if (attachment.next()) {
+                return attachment.getUniqueValue();
+            }
+        }
+
+        if (profile) {
+            return profile.getValue('u_embedded_attachment_sys_id') || '';
+        }
+
+        return '';
+    },
+
+    _countApplications: function(postingId, status) {
+        var gr = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        gr.addQuery('internship_id', postingId);
+        if (status) {
+            gr.addQuery('status', status);
+        }
+        gr.query();
+        return gr.getRowCount();
+    },
+
+    _getUserIdByLogin: function(login) {
+        if (!login) {
+            return '';
+        }
+        var user = new GlideRecord('sys_user');
+        user.addQuery('user_name', login);
+        user.setLimit(1);
+        user.query();
+        if (user.next()) {
+            return user.getUniqueValue();
+        }
+        return '';
+    },
+
+    _createNotification: function(userSysId, type, message, applicationId) {
+        if (!userSysId) {
+            return '';
+        }
+        var notification = new GlideRecord('x_2311790_skills_0_notification');
+        notification.initialize();
+        notification.setValue('u_user', userSysId);
+        notification.setValue('u_type', type);
+        notification.setValue('u_message', message);
+        notification.setValue('u_application', applicationId);
+        notification.setValue('u_read', false);
+        return notification.insert();
+    },
+
+    type: 'InternshipApplicationService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 11:02:39</sys_created_on>
+        <sys_id>62bf369c874d17903d6bcbf5cebb3576</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>InternshipApplicationService</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_62bf369c874d17903d6bcbf5cebb3576</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 11:02:39</sys_updated_on>
+    </sys_script_include>
+</record_update>

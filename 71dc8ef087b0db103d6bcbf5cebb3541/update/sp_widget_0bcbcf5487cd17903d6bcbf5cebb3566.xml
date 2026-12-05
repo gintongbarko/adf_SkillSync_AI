@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, spUtil) {
+  var c = this;
+  c.busy = {};
+  c.loading = false;
+
+  c.refresh = function() {
+    c.loading = true;
+
+    c.server.get({ action: 'refresh' }).then(function(response) {
+      if (response && response.data) {
+        c.data.postings = response.data.postings || [];
+        c.data.error = response.data.error || '';
+      }
+      c.loading = false;
+    }, function() {
+      c.loading = false;
+    });
+  };
+
+  c.apply = function(posting) {
+    if (!posting || !posting.posting_id || c.busy[posting.posting_id])
+      return;
+
+    c.busy[posting.posting_id] = true;
+    c.data.error = '';
+    c.data.message = '';
+
+    c.server.get({
+      action: 'apply',
+      posting_id: posting.posting_id
+    }).then(function(response) {
+      c.busy[posting.posting_id] = false;
+
+      var result = response && response.data ? response.data : {};
+      if (result.error)
+        c.data.error = result.error;
+      if (result.message)
+        c.data.message = result.message;
+
+      c.refresh();
+    }, function() {
+      c.busy[posting.posting_id] = false;
+    });
+  };
+
+  var stopPostings;
+  var stopApplications;
+
+  if (c.data.user_id) {
+    stopPostings = spUtil.recordWatch(
+      $scope,
+      'x_2311790_skills_0_internship_posting',
+      'u_status=open',
+      function() {
+        c.refresh();
+      }
+    );
+
+    stopApplications = spUtil.recordWatch(
+      $scope,
+      'x_2311790_skills_0_student_internship_application',
+      'student_id=' + c.data.user_id,
+      function() {
+        c.refresh();
+      }
+    );
+
+    $scope.$on('$destroy', function() {
+      if (typeof stopPostings === 'function')
+        stopPostings();
+      if (typeof stopApplications === 'function')
+        stopApplications();
+    });
+  }
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>internship_post_detail</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Posting Detail-real</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.student_profile_user,x_2311790_skills_0.admin,x_2311790_skills_0.student</roles>
+        <script><![CDATA[(function() {
+    data.user_id = gs.getUserID();
+    data.postings = [];
+    data.error = '';
+    data.message = '';
+
+    try {
+        var service = new InternshipApplicationService();
+
+        if (input && input.action === 'apply') {
+            var result = service.submit(input.posting_id);
+            if (!result.ok) {
+                data.error = result.message || result.code;
+            } else {
+                data.message = result.message;
+            }
+        }
+
+        var list = service.listOpenPostings(data.user_id);
+        if (list.error) {
+            data.error = data.error || list.error;
+        } else {
+            data.postings = list.postings || [];
+        }
+    } catch (e) {
+        gs.error('posting_list_detail failed: ' + e);
+        data.error = 'Could not load internships: ' + (e.message || e);
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 11:57:00</sys_created_on>
+        <sys_id>0bcbcf5487cd17903d6bcbf5cebb3566</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Posting Detail-real</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_0bcbcf5487cd17903d6bcbf5cebb3566</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 12:03:47</sys_updated_on>
+        <template><![CDATA[<div class="ss-empty"
+     ng-if="c.data.postings && !c.data.error && c.data.postings.length === 0">
+  <div class="ss-empty__title">No open internships right now</div>
+  <div class="ss-empty__text">Check back when a manager publishes a new posting.</div>
+</div>
+
+<div class="ss-grid ss-grid--2"
+     ng-if="c.data.postings && c.data.postings.length">
+  <div class="ss-card"
+       ng-repeat="posting in c.data.postings track by posting.posting_id">
+    <!-- keep your existing card contents here -->
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

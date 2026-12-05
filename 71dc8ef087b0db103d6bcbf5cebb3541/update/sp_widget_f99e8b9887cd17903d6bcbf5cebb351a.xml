@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope) {
+  var c = this;
+  var selectedId = '';
+
+  function request(action) {
+    var id = selectedId;
+    c.server.get({ action: action, posting_id: id }).then(function(response) {
+      if (id !== selectedId) return; // user picked another posting
+      c.detail = response.data.detail;
+      c.message = response.data.message;
+      c.error = response.data.error;
+      c.loading = c.busy = false;
+    }, function() {
+      if (id !== selectedId) return;
+      c.error = 'Request failed. Please try again.';
+      c.loading = c.busy = false;
+    });
+  }
+
+  $scope.$on('skillsync.internship.selected', function(event, sysId) {
+    selectedId = sysId;
+    c.detail = null;
+    c.message = c.error = '';
+    c.busy = false;
+    c.loading = true;
+    request('load');
+  });
+
+  c.apply = function() {
+    if (c.busy || !c.detail) return;
+    c.busy = true;
+    c.message = c.error = '';
+    request('apply');
+  };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.sidebar {&#13;
+  position: fixed;&#13;
+  width: 270px;&#13;
+  margin: 16px;&#13;
+  border-radius: 16px;&#13;
+  background: #151A2D;&#13;
+  height: calc(100vh - 32px);&#13;
+  transition: all 0.4s ease;&#13;
+  z-index: 1000;&#13;
+  overflow: hidden;&#13;
+}&#13;
+&#13;
+.sidebar.collapsed {&#13;
+  width: 85px;&#13;
+}&#13;
+&#13;
+/* Header */&#13;
+.sidebar .sidebar-header {&#13;
+  display: flex;&#13;
+  position: relative;&#13;
+  padding: 25px 20px;&#13;
+  align-items: center;&#13;
+  justify-content: space-between;&#13;
+}&#13;
+&#13;
+.sidebar-header .header-logo img {&#13;
+  width: 46px;&#13;
+  height: 46px;&#13;
+  display: block;&#13;
+  object-fit: contain;&#13;
+  border-radius: 50%;&#13;
+}&#13;
+&#13;
+.sidebar-header .toggler {&#13;
+  height: 35px;&#13;
+  width: 35px;&#13;
+  color: #151A2D;&#13;
+  border: none;&#13;
+  cursor: pointer;&#13;
+  display: flex;&#13;
+  background: #fff;&#13;
+  align-items: center;&#13;
+  justify-content: center;&#13;
+  border-radius: 8px;&#13;
+  transition: 0.4s ease;&#13;
+}&#13;
+&#13;
+.sidebar-header .sidebar-toggler {&#13;
+  position: absolute;&#13;
+  right: 20px;&#13;
+}&#13;
+&#13;
+.sidebar-header .menu-toggler {&#13;
+  display: none;&#13;
+}&#13;
+&#13;
+.sidebar.collapsed .sidebar-header .toggler {&#13;
+  transform: translate(-4px, 65px);&#13;
+}&#13;
+&#13;
+.sidebar-header .toggler:hover {&#13;
+  background: #dde4fb;&#13;
+}&#13;
+&#13;
+.sidebar-header .toggler span {&#13;
+  font-size: 1.2rem;&#13;
+  transition: 0.4s ease;&#13;
+}&#13;
+&#13;
+.sidebar.collapsed .sidebar-header .sidebar-toggler span {&#13;
+  transform: rotate(180deg);&#13;
+}&#13;
+&#13;
+/* Navigation List */&#13;
+.sidebar-nav {&#13;
+  height: calc(100% - 90px);&#13;
+  overflow-y: auto;&#13;
+  overflow-x: hidden;&#13;
+}&#13;
+&#13;
+.sidebar-nav::-webkit-scrollbar {&#13;
+  width: 5px;&#13;
+}&#13;
+&#13;
+.sidebar-nav::-webkit-scrollbar-thumb {&#13;
+  background: #3a415a;&#13;
+  border-radius: 5px;&#13;
+}&#13;
+&#13;
+.sidebar-nav .nav-list {&#13;
+  list-style: none;&#13;
+  display: flex;&#13;
+  gap: 4px;&#13;
+  padding: 0 15px;&#13;
+  flex-direction: column;&#13;
+  transform: translateY(15px);&#13;
+  transition: 0.4s ease;&#13;
+}&#13;
+&#13;
+.sidebar.collapsed .sidebar-nav .primary-nav {&#13;
+  transform: translateY(65px);&#13;
+}&#13;
+&#13;
+.sidebar-nav .nav-link {&#13;
+  color: #fff;&#13;
+  display: flex;&#13;
+  gap: 12px;&#13;
+  white-space: nowrap;&#13;
+  border-radius: 8px;&#13;
+  padding: 12px 15px;&#13;
+  align-items: center;&#13;
+  text-decoration: none;&#13;
+  transition: 0.4s ease;&#13;
+  cursor: pointer;&#13;
+}&#13;
+&#13;
+.sidebar-nav .nav-link:hover, &#13;
+.sidebar-nav .is-selected .nav-link {&#13;
+  color: #151A2D;&#13;
+  background: #fff;&#13;
+}&#13;
+&#13;
+.sidebar.collapsed .sidebar-nav .nav-link {&#13;
+  border-radius: 12px;&#13;
+}&#13;
+&#13;
+.sidebar .sidebar-nav .nav-link .nav-label {&#13;
+  transition: opacity 0.3s ease;&#13;
+}&#13;
+&#13;
+.sidebar.collapsed .sidebar-nav .nav-link .nav-label {&#13;
+  opacity: 0;&#13;
+  pointer-events: none;&#13;
+}&#13;
+&#13;
+.sidebar-nav .nav-item {&#13;
+  position: relative;&#13;
+}&#13;
+&#13;
+/* Tooltip (when collapsed) */&#13;
+.sidebar-nav .nav-tooltip {&#13;
+  position: absolute;&#13;
+  top: -10px;&#13;
+  opacity: 0;&#13;
+  color: #151A2D;&#13;
+  display: none;&#13;
+  pointer-events: none;&#13;
+  padding: 6px 12px;&#13;
+  border-radius: 8px;&#13;
+  white-space: nowrap;&#13;
+  background: #fff;&#13;
+  left: calc(100% + 25px);&#13;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);&#13;
+  transition: 0s;&#13;
+  z-index: 100;&#13;
+}&#13;
+&#13;
+.sidebar.collapsed .sidebar-nav .nav-tooltip {&#13;
+  display: block;&#13;
+}&#13;
+&#13;
+.sidebar-nav .nav-item:hover .nav-tooltip {&#13;
+  opacity: 1;&#13;
+  pointer-events: auto;&#13;
+  transform: translateY(50%);&#13;
+  transition: all 0.4s ease;&#13;
+}&#13;
+&#13;
+/* Responsive Media Query */&#13;
+@media (max-width: 1024px) {&#13;
+  .sidebar {&#13;
+    height: 56px;&#13;
+    margin: 13px;&#13;
+    overflow-y: hidden;&#13;
+    scrollbar-width: none;&#13;
+    width: calc(100% - 26px);&#13;
+    max-height: calc(100vh - 26px);&#13;
+  }&#13;
+  .sidebar.menu-active {&#13;
+    overflow-y: auto;&#13;
+    height: auto;&#13;
+    max-height: 80vh;&#13;
+  }&#13;
+  .sidebar .sidebar-header {&#13;
+    position: sticky;&#13;
+    top: 0;&#13;
+    z-index: 20;&#13;
+    border-radius: 16px;&#13;
+    background: #151A2D;&#13;
+    padding: 8px 10px;&#13;
+  }&#13;
+  .sidebar-header .sidebar-toggler {&#13;
+    display: none;&#13;
+  }&#13;
+  .sidebar-header .menu-toggler {&#13;
+    display: flex;&#13;
+    height: 30px;&#13;
+    width: 30px;&#13;
+  }&#13;
+  .sidebar .sidebar-nav .nav-list {&#13;
+    padding: 0 10px;&#13;
+    transform: translateY(10px);&#13;
+  }&#13;
+  .sidebar.collapsed .sidebar-nav .primary-nav {&#13;
+    transform: translateY(10px); /* Reset collapsed transform on mobile */&#13;
+  }&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>internship_list_updated</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Internship List updated</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user</roles>
+        <script><![CDATA[(function() {
+  data.detail = null;
+  data.message = '';
+  data.error = '';
+
+  if (!input || !input.posting_id) return;
+
+  var service = new InternshipApplicationService();
+
+  if (input.action === 'apply') {
+    var result = service.submit(input.posting_id);
+    if (result.ok) data.message = result.message;
+    else data.error = result.message || result.code;
+  }
+
+  var list = service.listOpenPostings(gs.getUserID());
+  if (list.error) {
+    data.error = data.error || list.error;
+    return;
+  }
+
+  (list.postings || []).forEach(function(p) {
+    if (String(p.posting_id) === String(input.posting_id)) data.detail = p;
+  });
+
+  if (!data.detail) data.error = data.error || 'This internship is no longer available.';
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 12:07:19</sys_created_on>
+        <sys_id>f99e8b9887cd17903d6bcbf5cebb351a</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Internship List updated</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_f99e8b9887cd17903d6bcbf5cebb351a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 12:07:55</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-banner ss-banner--success" ng-if="c.message" role="status">
+    <div class="ss-banner__body">{{ c.message }}</div>
+  </div>
+  <div class="ss-banner ss-banner--danger" ng-if="c.error" role="alert">
+    <div class="ss-banner__body">{{ c.error }}</div>
+  </div>
+
+  <div class="ss-empty" ng-if="!c.detail">
+    <div class="ss-empty__title">{{ c.loading ? 'Loading...' : 'No Internship Selected' }}</div>
+    <p class="ss-empty__text" ng-if="!c.loading">Select an internship from the sidebar to view its details.</p>
+  </div>
+
+  <div ng-if="c.detail" style="padding: 24px;">
+    <h1 class="ss-h2">{{ c.detail.title }}</h1>
+
+    <div style="margin-top: 24px;">
+      <h3 class="ss-h4">Description</h3>
+      <p class="ss-text" style="white-space: pre-wrap;" ng-bind-html="c.detail.description || 'No details provided.'"></p>
+    </div>
+
+    <div style="margin-top: 24px;" ng-if="c.detail.required_skills">
+      <h3 class="ss-h4">Required Skills</h3>
+      <p class="ss-text" style="white-space: pre-wrap;">{{ c.detail.required_skills }}</p>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <button type="button" class="ss-btn ss-btn--primary"
+              ng-if="!c.detail.applied" ng-disabled="c.busy" ng-click="c.apply()">
+        {{ c.busy ? 'Applying...' : 'Apply' }}
+      </button>
+      <span class="ss-badge ss-badge--success" ng-if="c.detail.applied">Applied</span>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>
