@@ -9,7 +9,7 @@
             </choice>
         </element>
         <element label="Internship ID" max_length="32" name="internship_id" reference="x_2311790_skills_0_internship_posting" type="reference"/>
-        <element label="Decided at" max_length="255" name="decided_at" type="glide_time"/>
+        <element label="Decided at" max_length="255" name="decided_at" type="glide_date_time"/>
         <index name="index">
             <element name="internship_id"/>
         </index>

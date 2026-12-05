@@ -4,14 +4,18 @@
         <client_script><![CDATA[api.controller = function($scope, $rootScope, spUtil) {
   var c = this;
 
-  // Standard initialization
-  c.form = c.data.form || {
-    sys_id: '',
-    u_title: '',
-    u_description: '',
-    u_required_skills: ''
-  };
+  function defaultForm() {
+    return {
+      sys_id: '',
+      u_title: '',
+      u_work_setup: (c.data.workSetupChoices && c.data.workSetupChoices.length) ? c.data.workSetupChoices[0].value : '',
+      u_allowance: (c.data.allowanceChoices && c.data.allowanceChoices.length) ? c.data.allowanceChoices[0].value : '',
+      u_description: '',
+      u_required_skills: ''
+    };
+  }
 
+  c.form = c.data.form || defaultForm();
   c.isUploading = false;
   c.uiError = '';
 
@@ -27,17 +31,17 @@
     c.isUploading = true;
     c.uiError = '';
 
-    // Use c.server.get() exactly like the resume flow
     c.server.get({
       action: 'save',
-      sys_id: '', // Force insert
+      sys_id: '',
       u_title: c.form.u_title,
+      u_work_setup: c.form.u_work_setup,
+      u_allowance: c.form.u_allowance,
       u_description: c.form.u_description,
       u_required_skills: c.form.u_required_skills
     }).then(function(res) {
       c.isUploading = false;
 
-      // Safely check for data
       if (!res || !res.data) {
         c.uiError = 'Server error. Please check the System Logs.';
         spUtil.addErrorMessage(c.uiError);
@@ -50,22 +54,19 @@
         return;
       }
 
-      // Success - clear form
-      c.form = {
-        sys_id: '',
-        u_title: '',
-        u_description: '',
-        u_required_skills: ''
-      };
+      c.form = defaultForm();
+      if ($scope.internshipForm) {
+        $scope.internshipForm.$setPristine();
+        $scope.internshipForm.$setUntouched();
+      }
 
       spUtil.addInfoMessage('Internship created successfully!');
       $rootScope.$broadcast('skillsync.internship.updated');
-
     }).catch(function(err) {
       c.isUploading = false;
       c.uiError = 'Failed to save internship. Please try again.';
       spUtil.addErrorMessage(c.uiError);
-      console.error("Network/Server Error:", err);
+      console.error('Network/Server Error:', err);
     });
   };
 };]]></client_script>
@@ -91,8 +92,33 @@
   var ORG_HEAD_ROLE = 'x_2311790_skills_0.org_head';
   var ADMIN_ROLES = ['x_2311790_skills_0.admin', 'admin'];
 
-  // Initialize data
-  data.form = { sys_id: '', u_title: '', u_description: '', u_required_skills: '' };
+ function getChoices(elementName) {
+    var list = [];
+    var choiceList = GlideChoiceList.getChoiceList(POSTING_TABLE, elementName);
+    var size = choiceList.getSize();
+    for (var i = 0; i < size; i++) {
+      var choice = choiceList.getChoice(i);
+      var val = choice.getValue();
+      if (!val) continue; // skip "-- None --"
+      list.push({
+        value: val,
+        label: choice.getLabel()
+      });
+    }
+    return list;
+  }
+
+  data.workSetupChoices = getChoices('u_work_setup');
+  data.allowanceChoices = getChoices('u_allowance');
+
+  data.form = {
+    sys_id: '',
+    u_title: '',
+    u_work_setup: data.workSetupChoices.length ? data.workSetupChoices[0].value : '',
+    u_allowance: data.allowanceChoices.length ? data.allowanceChoices[0].value : '',
+    u_description: '',
+    u_required_skills: ''
+  };
   data.error = '';
   data.message = '';
 
@@ -103,7 +129,6 @@
     return false;
   }
 
-  // Main Action Handler
   if (!gs.isLoggedIn()) {
     data.error = 'Sign in to manage internships.';
     return;
@@ -118,6 +143,8 @@
     try {
       var sysId = input.sys_id || '';
       var title = input.u_title || '';
+      var workSetup = input.u_work_setup || '';
+      var allowance = input.u_allowance || '';
       var desc = input.u_description || '';
       var skills = input.u_required_skills || '';
 
@@ -131,11 +158,13 @@
       } else {
         gr = new GlideRecord(POSTING_TABLE);
         gr.initialize();
-        gr.setValue('u_status', 'open'); 
-        gr.setValue('u_embedding_status', 'pending'); 
+        gr.setValue('u_status', 'open');
+        gr.setValue('u_embedding_status', 'pending');
       }
 
       gr.setValue('u_title', title);
+      gr.setValue('u_work_setup', workSetup);
+      gr.setValue('u_allowance', allowance);
       gr.setValue('u_description', desc);
       gr.setValue('u_required_skills', skills);
 
@@ -153,11 +182,8 @@
       }
 
       data.message = 'Internship created successfully.';
-      
     } catch (e) {
-      // Log the actual error for admins
       gs.error('Widget Server Error: ' + e.message);
-      // Send a clean error to the user
       data.error = 'An unexpected server error occurred while saving.';
     }
   }
@@ -167,14 +193,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-01 14:49:18</sys_created_on>
         <sys_id>006c4b8787fcdb503d6bcbf5cebb3543</sys_id>
-        <sys_mod_count>17</sys_mod_count>
+        <sys_mod_count>19</sys_mod_count>
         <sys_name>Upload Internship Form</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_006c4b8787fcdb503d6bcbf5cebb3543</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-03 15:38:32</sys_updated_on>
+        <sys_updated_on>2026-12-05 15:31:02</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-card" style="max-width: 600px; margin: 24px auto;">
     
@@ -198,9 +224,36 @@
           <input class="ss-input" 
                  type="text" 
                  id="ipTitle" 
+                 maxlength="100"
                  ng-model="c.form.u_title" 
                  ng-disabled="c.isUploading" 
                  required />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div class="ss-field">
+            <label class="ss-label" for="ipWorkSetup">Work Setup</label>
+            <select class="ss-input"
+                    id="ipWorkSetup"
+                    name="u_work_setup"
+                    ng-model="c.form.u_work_setup"
+                    ng-options="opt.value as opt.label for opt in c.data.workSetupChoices"
+                    ng-disabled="c.isUploading">
+              <option value="">-- Select --</option>
+            </select>
+          </div>
+
+          <div class="ss-field">
+            <label class="ss-label" for="ipAllowance">Allowance</label>
+            <select class="ss-input"
+                    id="ipAllowance"
+                    name="u_allowance"
+                    ng-model="c.form.u_allowance"
+                    ng-options="opt.value as opt.label for opt in c.data.allowanceChoices"
+                    ng-disabled="c.isUploading">
+              <option value="">-- Select --</option>
+            </select>
+          </div>
         </div>
 
         <div class="ss-field" style="margin-bottom: 16px;">
@@ -209,7 +262,7 @@
                     id="ipDescription"
                     name="u_description"     
                     rows="6"
-                    maxlength="4000"
+                    maxlength="3000"
                     ng-model="c.form.u_description"
                     ng-disabled="c.isUploading"></textarea>
         </div>

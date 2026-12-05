@@ -27,29 +27,44 @@
         <rest_service_text/>
         <rest_variables/>
         <role_conditions/>
-        <script><![CDATA[(function executeRule(current, previous) {
-  var posting = current.internship_id.getRefRecord();
-  if (!posting || !posting.isValidRecord())
-    return;
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var postingId = current.getValue('internship_id');
+    if (!postingId) {
+        gs.warn('[SkillSync Submitted Event] Aborted: internship_id is empty on application ' + current.getUniqueValue());
+        return;
+    }
 
-  var creator = posting.getValue('sys_created_by');
-  if (!creator)
-    return;
+    // Query the Internship Posting table directly instead of getRefRecord()
+    var postingTable = current.internship_id.getReferenceTable();
+    var posting = new GlideRecord(postingTable);
+    if (!posting.get(postingId)) {
+        gs.warn('[SkillSync Submitted Event] Aborted: Could not find posting record ' + postingId + ' in ' + postingTable);
+        return;
+    }
 
-  var manager = new GlideRecord('sys_user');
-  manager.addQuery('user_name', creator);
-  manager.setLimit(1);
-  manager.query();
+    var creator = posting.getValue('sys_created_by');
+    if (!creator) {
+        gs.warn('[SkillSync Submitted Event] Aborted: sys_created_by is empty on posting ' + postingId);
+        return;
+    }
 
-  if (!manager.next())
-    return;
+    var manager = new GlideRecord('sys_user');
+    manager.addQuery('user_name', creator);
+    manager.setLimit(1);
+    manager.query();
 
-  gs.eventQueue(
-    'x_2311790_skills_0.application.submitted',
-    current,
-    manager.getUniqueValue(), // parm1: recipient sys_id
-    ''
-  );
+    if (!manager.next()) {
+        gs.warn('[SkillSync Submitted Event] Aborted: No sys_user found with user_name = ' + creator);
+        return;
+    }
+
+    gs.eventQueue(
+        'x_2311790_skills_0.application.submitted',
+        current,
+        manager.getUniqueValue(), // parm1: recipient sys_id
+        ''
+    );
+    gs.info('[SkillSync Submitted Event] Queued event for manager: ' + creator + ' (' + manager.getUniqueValue() + ')');
 })(current, previous);
 ]]></script>
         <sys_class_name>sys_script</sys_class_name>
@@ -58,7 +73,7 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>06c08b5c874d17903d6bcbf5cebb359c</sys_id>
-        <sys_mod_count>5</sys_mod_count>
+        <sys_mod_count>6</sys_mod_count>
         <sys_name>Application - Queue Submitted Event</sys_name>
         <sys_overrides/>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
@@ -66,7 +81,7 @@
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_06c08b5c874d17903d6bcbf5cebb359c</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 11:38:40</sys_updated_on>
+        <sys_updated_on>2026-12-05 13:37:31</sys_updated_on>
         <template/>
         <when>after</when>
     </sys_script>

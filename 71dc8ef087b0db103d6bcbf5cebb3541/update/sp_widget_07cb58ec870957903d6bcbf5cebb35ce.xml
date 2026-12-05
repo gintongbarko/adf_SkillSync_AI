@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function() {
+    var c = this;
+
+    c.apply = function() {
+        if (c.busy) return;
+        c.busy = true;
+        c.server.get({ action: 'apply', posting_id: c.data.job.id }).then(function(response) {
+            c.busy = false;
+            c.data.job = response.data.job;
+            c.data.message = response.data.message;
+            c.data.error = response.data.error;
+        }, function() {
+            c.busy = false;
+            c.data.error = 'Request failed. Please try again.';
+        });
+    };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>internship_view</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Internship View</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.job = null;
+    data.error = '';
+    data.message = '';
+
+    var id = String((input && input.posting_id) || $sp.getParameter('posting_id') || '');
+    if (!id) {
+        data.error = 'No internship selected.';
+        return;
+    }
+
+    var service = new InternshipApplicationService();
+
+    if (input && input.action === 'apply') {
+        var result = service.submit(id);
+        if (result.ok) data.message = result.message;
+        else data.error = result.message || result.code;
+    }
+
+    var gr = new GlideRecord('x_2311790_skills_0_internship_posting');
+    if (!gr.get(id) || gr.getValue('u_status') !== 'open') {
+        data.error = data.error || 'This internship is no longer available.';
+        return;
+    }
+
+    // Extra fields are shown only if they exist and have a value
+    var facts = [];
+    ['number', 'u_work_setup', 'u_allowance'].forEach(function(field) {
+        if (gr.isValidField(field) && gr.getValue(field)) {
+            facts.push({ label: gr.getElement(field).getLabel(), value: gr.getDisplayValue(field) });
+        }
+    });
+
+    var author = new GlideRecord('sys_user');
+    var postedBy = author.get('user_name', gr.getValue('sys_created_by')) ?
+        author.getDisplayValue('name') : gr.getValue('sys_created_by');
+
+    var applied = (service.listOpenPostings(gs.getUserID()).postings || []).some(function(p) {
+        return String(p.posting_id) === id && !!p.applied;
+    });
+
+    data.job = {
+        id: id,
+        title: gr.getValue('u_title') || 'Untitled Internship',
+        summary: gr.getValue('u_short_description') || '',
+        description: gr.getValue('u_description') || '',
+        skills: gr.getValue('u_required_skills') || '',
+        posted_by: postedBy,
+        posted_on: gr.getDisplayValue('sys_created_on'),
+        facts: facts,
+        applied: applied
+    };
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 17:46:25</sys_created_on>
+        <sys_id>07cb58ec870957903d6bcbf5cebb35ce</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Internship View</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_07cb58ec870957903d6bcbf5cebb35ce</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 17:46:25</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-page ss-page--md ss-stack">
+    <a href="javascript:history.back()" class="ss-small">&larr; Back</a>
+
+    <div class="ss-banner ss-banner--danger" ng-if="c.data.error" role="alert">{{ c.data.error }}</div>
+    <div class="ss-banner ss-banner--success" ng-if="c.data.message" role="status">{{ c.data.message }}</div>
+
+    <div class="ss-card" ng-if="c.data.job">
+      <div class="ss-card__body ss-stack ss-stack--lg">
+        <div>
+          <h1 class="ss-h2">{{ c.data.job.title }}</h1>
+          <div class="ss-small ss-mt-1">Posted by {{ c.data.job.posted_by }} on {{ c.data.job.posted_on }}</div>
+        </div>
+
+        <div class="ss-flex ss-flex-wrap ss-gap-5" ng-if="c.data.job.facts.length">
+          <div ng-repeat="f in c.data.job.facts track by $index">
+            <div class="ss-small">{{ f.label }}</div>
+            <div class="ss-label">{{ f.value }}</div>
+          </div>
+        </div>
+
+        <div ng-if="c.data.job.summary">
+          <h3 class="ss-h4">Overview</h3>
+          <p class="ss-pre-line">{{ c.data.job.summary }}</p>
+        </div>
+
+        <div>
+          <h3 class="ss-h4">Description</h3>
+          <p class="ss-pre-line">{{ c.data.job.description || 'No details provided.' }}</p>
+        </div>
+
+        <div ng-if="c.data.job.skills">
+          <h3 class="ss-h4">Required Skills</h3>
+          <p class="ss-pre-line">{{ c.data.job.skills }}</p>
+        </div>
+      </div>
+
+      <div class="ss-card__footer">
+        <button type="button" class="ss-btn ss-btn--primary" ng-if="!c.data.job.applied"
+                ng-disabled="c.busy" ng-click="c.apply()">
+          {{ c.busy ? 'Applying...' : 'Apply for this Internship' }}
+        </button>
+        <span class="ss-badge ss-badge--success" ng-if="c.data.job.applied">Applied</span>
+      </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

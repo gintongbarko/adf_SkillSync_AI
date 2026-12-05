@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope) {
+    var c = this;
+    
+    c.loc = {
+        label: c.data.location ? c.data.location.label : '',
+        lat: c.data.location ? c.data.location.lat : '',
+        lng: c.data.location ? c.data.location.lng : '',
+        show_nearby: c.data.location ? c.data.location.show_nearby : false
+    };
+
+    c.saving = false;
+    c.locating = false;
+    c.showMapModal = false;
+    c.mapModalReason = '';
+    
+    var pickerMapInstance = null;
+    var pickerMarkerInstance = null;
+
+    c.clearCoords = function() {};
+
+    c.useGPS = function() {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser.');
+            return;
+        }
+
+        c.locating = true;
+        navigator.geolocation.getCurrentPosition(function(position) {
+            c.loc.lat = position.coords.latitude.toFixed(6);
+            c.loc.lng = position.coords.longitude.toFixed(6);
+            c.locating = false;
+            $scope.$apply();
+        }, function(error) {
+            alert('Unable to get your location. Please pick on the map instead.');
+            c.locating = false;
+            $scope.$apply();
+        });
+    };
+
+    c.openMapPicker = function(reason) {
+        c.mapModalReason = reason || 'Click anywhere on the map to set your pin.';
+        c.showMapModal = true;
+
+        setTimeout(function() {
+            var mapContainer = document.getElementById('ssLocationPickerMap');
+            if (!mapContainer) return;
+
+            var defaultLat = c.loc.lat ? parseFloat(c.loc.lat) : 10.3157;
+            var defaultLng = c.loc.lng ? parseFloat(c.loc.lng) : 123.8854;
+
+            pickerMapInstance = L.map('ssLocationPickerMap').setView([defaultLat, defaultLng], 13);
+
+            // Free ESRI tiles (No API key required)
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri'
+            }).addTo(pickerMapInstance);
+
+            if (c.loc.lat && c.loc.lng) {
+                pickerMarkerInstance = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(pickerMapInstance);
+            }
+
+            function updatePin(lat, lng) {
+                c.loc.lat = lat.toFixed(6);
+                c.loc.lng = lng.toFixed(6);
+                
+                if (pickerMarkerInstance) {
+                    pickerMarkerInstance.setLatLng([lat, lng]);
+                } else {
+                    pickerMarkerInstance = L.marker([lat, lng], { draggable: true }).addTo(pickerMapInstance);
+                    pickerMarkerInstance.on('dragend', function(e) {
+                        var pos = pickerMarkerInstance.getLatLng();
+                        updatePin(pos.lat, pos.lng);
+                    });
+                }
+                $scope.$apply();
+            }
+
+            pickerMapInstance.on('click', function(e) {
+                updatePin(e.latlng.lat, e.latlng.lng);
+            });
+            
+            if (pickerMarkerInstance) {
+                pickerMarkerInstance.on('dragend', function(e) {
+                    var pos = pickerMarkerInstance.getLatLng();
+                    updatePin(pos.lat, pos.lng);
+                });
+            }
+
+            setTimeout(function() { if (pickerMapInstance) pickerMapInstance.invalidateSize(); }, 100);
+
+        }, 200);
+    };
+
+    c.closeMapModal = function() {
+        c.showMapModal = false;
+        if (pickerMapInstance) {
+            pickerMapInstance.remove();
+            pickerMapInstance = null;
+            pickerMarkerInstance = null;
+        }
+    };
+
+    c.confirmMapSelection = function() {
+        c.closeMapModal();
+    };
+
+    c.save = function() {
+        if (!c.loc.label && !c.loc.lat) {
+            alert('Please enter an area name or pick a location on the map.');
+            return;
+        }
+
+        c.saving = true;
+        c.data.error = '';
+        c.data.message = '';
+
+        c.data.action = 'save';
+        c.data.label = c.loc.label;
+        c.data.lat = c.loc.lat;
+        c.data.lng = c.loc.lng;
+        c.data.show_nearby = c.loc.show_nearby;
+
+        c.server.update().then(function(response) {
+            c.saving = false;
+            if (response.data.error) {
+                c.data.error = response.data.error;
+            } else if (response.data.location) {
+                c.data.message = 'Location saved successfully!';
+                c.data.location = response.data.location;
+            }
+        }, function() {
+            c.saving = false;
+            c.data.error = 'A system error occurred. Please try again.';
+        });
+    };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>ss-location-setup</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Location Setup</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    var userId = gs.getUserID();
+    var svc = new NearbyLocationService();
+    
+    data.error = '';
+    data.message = '';
+    data.isOrgHead = gs.hasRole('x_2311790_skills_0.org_head');
+
+    // 1. Handle Save Action
+    if (input && input.action === 'save') {
+        var res = svc.saveMyLocation(userId, input.label, input.lat, input.lng, input.show_nearby);
+        if (!res.ok) {
+            data.error = res.error;
+            data.location = svc.getMyLocation(userId);
+            return;
+        }
+        data.location = res.location;
+        data.message = 'Location saved successfully!';
+    } else {
+        // 2. Standard Page Load
+        data.location = svc.getMyLocation(userId);
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 15:49:25</sys_created_on>
+        <sys_id>0741446c874557903d6bcbf5cebb35d2</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_name>Location Setup</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_0741446c874557903d6bcbf5cebb35d2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 16:28:04</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  
+  <!-- Success / Error Messages -->
+  <div class="ss-banner ss-banner--success" ng-if="c.data.message" style="margin-bottom: 16px;">
+    {{ c.data.message }}
+  </div>
+  <div class="ss-banner ss-banner--danger" ng-if="c.data.error" style="margin-bottom: 16px;">
+    {{ c.data.error }}
+  </div>
+
+  <div class="ss-card">
+    <div class="ss-card__header">
+      <h3 class="ss-h4" style="margin: 0;">Location &amp; Discovery</h3>
+    </div>
+
+    <div class="ss-card__body ss-stack ss-stack--sm">
+      <div class="ss-field">
+        <label class="ss-label" for="locLabel">Area / City</label>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input class="ss-input"
+                 style="flex: 1; min-width: 180px;"
+                 id="locLabel"
+                 type="text"
+                 placeholder="e.g. IT Park, Cebu City"
+                 ng-model="c.loc.label"
+                 ng-change="c.clearCoords()"
+                 ng-disabled="c.saving || c.locating" />
+          <button type="button"
+                  class="ss-btn ss-btn--secondary ss-btn--sm"
+                  style="white-space: nowrap;"
+                  ng-click="c.useGPS()"
+                  ng-disabled="c.saving || c.locating">
+            {{ c.locating ? 'Locating...' : 'Use GPS' }}
+          </button>
+          <button type="button"
+                  class="ss-btn ss-btn--secondary ss-btn--sm"
+                  style="white-space: nowrap;"
+                  ng-click="c.openMapPicker('Click anywhere on the map or drag the marker to set your pin.')"
+                  ng-disabled="c.saving || c.locating">
+            Pick on Map
+          </button>
+        </div>
+        <div class="ss-small ss-muted" style="margin-top: 4px;" ng-if="c.loc.lat && c.loc.lng">
+          Saved coordinates: {{ c.loc.lat }}, {{ c.loc.lng }}
+        </div>
+      </div>
+
+      <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;" ng-if="c.data.isOrgHead">
+        <input type="checkbox" ng-model="c.loc.show_nearby" ng-disabled="c.saving" />
+        <span class="ss-small">Show my profile &amp; internships to nearby students</span>
+      </label>
+    </div>
+
+    <div class="ss-card__footer" style="text-align: right;">
+      <button type="button"
+              class="ss-btn ss-btn--primary ss-btn--sm"
+              ng-click="c.save()"
+              ng-disabled="c.saving || c.locating">
+        {{ c.saving ? 'Saving...' : 'Save Location' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive Map Location Picker Modal -->
+  <div ng-if="c.showMapModal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="mapPickerTitle"
+       style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1050;"
+       ng-click="c.closeMapModal()">
+    <div class="ss-card"
+         style="width: 100%; max-width: 560px; background: #ffffff; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);"
+         ng-click="$event.stopPropagation()">
+      <div class="ss-card__header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h4 id="mapPickerTitle" class="ss-h4" style="margin: 0;">Pick Location on Map</h4>
+        <button type="button"
+                class="ss-btn ss-btn--secondary ss-btn--sm"
+                ng-click="c.closeMapModal()"
+                aria-label="Close map picker">&times;</button>
+      </div>
+
+      <div class="ss-card__body ss-stack ss-stack--sm">
+        <p class="ss-small ss-muted" style="margin: 0;">
+          {{ c.mapModalReason }}
+        </p>
+
+        <div id="ssLocationPickerMap"
+             style="height: 300px; width: 100%; border-radius: 6px; border: 1px solid #cbd5e1; overflow: hidden;"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span class="ss-small ss-muted" ng-if="c.loc.lat && c.loc.lng">
+            Pin: {{ c.loc.lat }}, {{ c.loc.lng }}
+          </span>
+          <span class="ss-small ss-muted" ng-if="!c.loc.lat || !c.loc.lng">
+            No pin placed yet
+          </span>
+          <input type="text"
+                 class="ss-input"
+                 style="max-width: 240px;"
+                 placeholder="Optional area label"
+                 ng-model="c.loc.label" />
+        </div>
+      </div>
+
+      <div class="ss-card__footer" style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button"
+                class="ss-btn ss-btn--secondary ss-btn--sm"
+                ng-click="c.closeMapModal()">
+          Cancel
+        </button>
+        <button type="button"
+                class="ss-btn ss-btn--primary ss-btn--sm"
+                ng-click="c.confirmMapSelection()"
+                ng-disabled="!c.loc.lat || !c.loc.lng">
+          Use This Pin
+        </button>
+      </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

@@ -77,7 +77,7 @@ InternshipReviewService.prototype = {
         }
 
         application.setValue('status', decision);
-        application.setValue('decided_at', gs.nowDateTime());
+application.setValue('decided_at', new GlideDateTime().getValue());
         application.update();
 
         return this._success(applicationId, 'Application ' + decision + '.');
@@ -244,13 +244,13 @@ InternshipReviewService.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 11:03:06</sys_created_on>
         <sys_id>c6df761c874d17903d6bcbf5cebb3597</sys_id>
-        <sys_mod_count>2</sys_mod_count>
+        <sys_mod_count>3</sys_mod_count>
         <sys_name>InternshipReviewService</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_c6df761c874d17903d6bcbf5cebb3597</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 13:03:54</sys_updated_on>
+        <sys_updated_on>2026-12-05 13:46:22</sys_updated_on>
     </sys_script_include>
 </record_update>

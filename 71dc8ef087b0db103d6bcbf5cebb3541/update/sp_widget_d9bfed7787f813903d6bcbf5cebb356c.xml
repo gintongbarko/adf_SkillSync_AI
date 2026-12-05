@@ -1,12 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[api.controller=function() {
-  /* widget controller */
-  var c = this;
+        <client_script><![CDATA[api.controller = function($location) {
+    var c = this;
+    c.page = $location.search().id;
 };]]></client_script>
         <controller_as>c</controller_as>
-        <css/>
+        <css>.hdr { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 24px; }&#13;
+.hdr__inner {&#13;
+  display: flex; align-items: center; justify-content: space-between;&#13;
+  flex-wrap: wrap; gap: 12px;&#13;
+  max-width: 1200px; min-height: 64px; margin: 0 auto;&#13;
+}&#13;
+&#13;
+.hdr .hdr__logo {&#13;
+  display: flex; align-items: center; gap: 12px;&#13;
+  font-size: 18px; font-weight: 700; color: #0f172a; text-decoration: none;&#13;
+}&#13;
+&#13;
+.hdr__icon {&#13;
+  display: flex; align-items: center; justify-content: center;&#13;
+  width: 36px; height: 36px; border-radius: 8px;&#13;
+  background: #eff6ff; color: #2563eb;&#13;
+}&#13;
+&#13;
+.hdr__nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }&#13;
+&#13;
+.hdr .hdr__nav .hdr__link {&#13;
+  padding: 8px 12px; border-radius: 6px;&#13;
+  font-size: 14px; font-weight: 500; color: #334155; text-decoration: none;&#13;
+}&#13;
+&#13;
+.hdr .hdr__nav .hdr__link:hover { background: #f1f5f9; color: #0f172a; }&#13;
+.hdr .hdr__nav .hdr__link.is-active { background: #eff6ff; color: #2563eb; }&#13;
+&#13;
+.hdr .hdr__nav .hdr__cta {&#13;
+  padding: 8px 16px; border-radius: 6px;&#13;
+  font-size: 14px; font-weight: 600; background: #2563eb; color: #fff; text-decoration: none;&#13;
+}&#13;
+&#13;
+.hdr .hdr__nav .hdr__cta:hover { background: #1d4ed8; color: #fff; }</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description/>
@@ -49,46 +82,60 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-03 15:56:02</sys_created_on>
         <sys_id>d9bfed7787f813903d6bcbf5cebb356c</sys_id>
-        <sys_mod_count>5</sys_mod_count>
+        <sys_mod_count>15</sys_mod_count>
         <sys_name>SkillSync Header</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_d9bfed7787f813903d6bcbf5cebb356c</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-03 17:44:14</sys_updated_on>
-        <template><![CDATA[<div class="ss-app" style="font-family: 'Inter', system-ui, sans-serif;">
-  <header style="background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 0 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-    <div style="display: flex; align-items: center; justify-content: space-between; height: 64px; max-width: 1200px; margin: 0 auto;">
-      
-      <!-- Logo -->
-      <a href="/skillsync" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
-        <span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: #eff6ff; color: #2563eb; border-radius: 8px;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 512 419.116">
+        <sys_updated_on>2026-12-05 17:02:13</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <header class="hdr">
+    <div class="hdr__inner">
+      <a class="hdr__logo" href="/skillsync">
+        <span class="hdr__icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 512 419.116" aria-hidden="true">
             <path d="M16.991,419.116A16.989,16.989,0,0,1,0,402.125V16.991A16.989,16.989,0,0,1,16.991,0H146.124a17,17,0,0,1,10.342,3.513L227.217,57.77H437.805A16.989,16.989,0,0,1,454.8,74.761v53.244h40.213A16.992,16.992,0,0,1,511.6,148.657L454.966,405.222a17,17,0,0,1-16.6,13.332H410.053v.562ZM63.06,384.573H424.722L473.86,161.988H112.2Z" fill="currentColor"/>
           </svg>
         </span>
-        <span style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0;">SkillSync</span>
+        <span>SkillSync</span>
       </a>
 
-      <!-- Navigation -->
-      <nav style="display: flex; gap: 16px; align-items: center;">
+      
+ 
+      
+      <nav class="hdr__nav">
         
-        <!-- Everyone -->
-        <a href="/skillsync?id=internship_list" style="text-decoration: none; color: #334155; font-weight: 500; font-size: 14px; padding: 8px 12px; border-radius: 6px; transition: background 0.2s;">Internships</a>
+
         
-        <!-- Only Students -->
-        <a href="/skillsync?id=student_resume_upload" ng-if="data.isStudent" style="text-decoration: none; color: #334155; font-weight: 500; font-size: 14px; padding: 8px 12px; border-radius: 6px;">Upload Resume</a>
-        <div ng-if="data.isStudent" style="margin-top: 4px;">
-            <sp-widget widget="61bbef8387f01f503d6bcbf5cebb359d"></sp-widget>
-        </div>
-        <!-- Only Org Heads -->
-        <a href="/skillsync?id=internship_posting_upload" ng-if="data.isOrgHead" style="text-decoration: none; background: #2563eb; color: #ffffff; font-weight: 500; font-size: 14px; padding: 8px 16px; border-radius: 6px;">Post Internship</a>
+      <!-- STUDENT NAVIGATION -->
+      <div class="hdr__group" ng-if="data.isStudent" style="display: flex; align-items: center; gap: 24px; margin-right: 16px; padding-right: 16px;">
+          <a class="hdr__link" ng-class="{'is-active': c.page === 'browse_internships_student'}"
+             href="/skillsync?id=browse_internships_student">Internships</a>
+
+                 <!-- EVERYONE -->
+    <a class="hdr__link" ng-class="{'is-active': c.page === 'my_profile'}"
+       href="/skillsync?id=my_profile">Profile</a>
         
+          <a class="hdr__link" ng-class="{'is-active': c.page === 'nearby_orgs'}"
+             href="/skillsync?id=nearby_orgs"> Discover </a>
+
+          <a class="hdr__link" ng-class="{'is-active': c.page === 'my_matches'}"
+             href="/skillsync?id=my_matches">Matches</a>
+
+          <a class="hdr__link" ng-class="{'is-active': c.page === 'student_resume_upload'}"
+             href="/skillsync?id=student_resume_upload">My Resume</a>
+      </div>
+
+      <!-- ORG HEAD NAVIGATION -->
+      <div class="hdr__group" ng-if="data.isOrgHead" style="display: flex; align-items: center; gap: 24px;">
+          <a class="hdr__link" ng-class="{'is-active': c.page === 'review_applications'}"
+             href="/skillsync?id=review_applications">Applicants</a>
+
+          <a class="hdr__cta" href="/skillsync?id=internship_posting_upload">Post Internship</a>
+</div>
       </nav>
-
-
-
     </div>
   </header>
 </div>]]></template>

@@ -7,6 +7,19 @@
                 <element inactive_on_update="false" label="Draft" sequence="2" value="draft"/>
             </choice>
         </element>
+        <element choice="3" label="Work Setup" max_length="40" name="u_work_setup" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Remote" sequence="1" value="remote"/>
+                <element inactive_on_update="false" label="Onsite" sequence="0" value="onsite"/>
+                <element inactive_on_update="false" label="Hybrid" sequence="2" value="hybrid"/>
+            </choice>
+        </element>
+        <element choice="3" label="Allowance" max_length="40" name="u_allowance" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Paid" sequence="1" value="paid"/>
+                <element inactive_on_update="false" label="Unpaid" sequence="0" value="unpaid"/>
+            </choice>
+        </element>
         <element label="Description" max_length="3000" name="u_description" type="string"/>
         <element label="Required Skills" max_length="2000" name="u_required_skills" type="string"/>
         <element label="Embedding" max_length="8000" name="u_embedding" type="string"/>

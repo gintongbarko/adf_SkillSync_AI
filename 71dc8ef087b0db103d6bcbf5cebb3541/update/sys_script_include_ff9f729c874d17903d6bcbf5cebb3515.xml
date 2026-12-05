@@ -27,6 +27,9 @@ InternshipAuthorization.prototype = {
         if (!userId || !applicationId) {
             return false;
         }
+        if (this._hasRole(userId, 'admin')) {
+            return true;
+        }
         if (!this._isOrgHead(userId)) {
             return false;
         }
@@ -36,6 +39,7 @@ InternshipAuthorization.prototype = {
         }
         return this._isPostingOwner(userId, application.getValue('internship_id'));
     },
+
 
     canManageOffer: function(userId, offerId) {
         if (!userId || !offerId) {
@@ -115,13 +119,13 @@ InternshipAuthorization.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 11:02:14</sys_created_on>
         <sys_id>ff9f729c874d17903d6bcbf5cebb3515</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name>InternshipAuthorization</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_ff9f729c874d17903d6bcbf5cebb3515</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 11:02:14</sys_updated_on>
+        <sys_updated_on>2026-12-05 14:02:06</sys_updated_on>
     </sys_script_include>
 </record_update>

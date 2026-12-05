@@ -10,7 +10,7 @@
         <css/>
         <glyph/>
         <id/>
-        <order>2</order>
+        <order>1</order>
         <placeholder_dimensions>{&#13;	"mobile": {&#13;		"height": "250px",&#13;		"width": "100%"&#13;	},&#13;	"desktop": {&#13;		"height": "250px",&#13;		"width": "100%"&#13;	},&#13;	"tablet": {&#13;		"height": "250px",&#13;		"width": "100%"&#13;	}&#13;}</placeholder_dimensions>
         <placeholder_dimensions_script><![CDATA[function evaluateConfig(options) { return {	"mobile": {		"height": "250px",		"width": "100%"	},	"desktop": {		"height": "250px",		"width": "100%"	},	"tablet": {		"height": "250px",		"width": "100%"	}}; }]]></placeholder_dimensions_script>
         <placeholder_template>&lt;!-- 
@@ -32,23 +32,23 @@
         <roles/>
         <short_description/>
         <size>md</size>
-        <sp_column display_value="2">df7f435c87cd17903d6bcbf5cebb354f</sp_column>
-        <sp_widget display_value="Posting Detail-real">0bcbcf5487cd17903d6bcbf5cebb3566</sp_widget>
+        <sp_column display_value="1">be94c8e0878557903d6bcbf5cebb3506</sp_column>
+        <sp_widget display_value="SkillSync Header">d9bfed7787f813903d6bcbf5cebb356c</sp_widget>
         <sys_class_name>sp_instance</sys_class_name>
         <sys_created_by>admin</sys_created_by>
-        <sys_created_on>2026-12-05 12:11:19</sys_created_on>
-        <sys_id>148f435c87cd17903d6bcbf5cebb35af</sys_id>
-        <sys_mod_count>1</sys_mod_count>
+        <sys_created_on>2026-12-05 16:49:05</sys_created_on>
+        <sys_id>451fc8e487c557903d6bcbf5cebb35cf</sys_id>
+        <sys_mod_count>0</sys_mod_count>
         <sys_name/>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
-        <sys_update_name>sp_instance_148f435c87cd17903d6bcbf5cebb35af</sys_update_name>
+        <sys_update_name>sp_instance_451fc8e487c557903d6bcbf5cebb35cf</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 12:11:32</sys_updated_on>
+        <sys_updated_on>2026-12-05 16:49:05</sys_updated_on>
         <title/>
         <url/>
         <widget_parameters/>
     </sp_instance>
-    <sys_translated_text action="delete_multiple" query="documentkey=148f435c87cd17903d6bcbf5cebb35af"/>
+    <sys_translated_text action="delete_multiple" query="documentkey=451fc8e487c557903d6bcbf5cebb35cf"/>
 </record_update>

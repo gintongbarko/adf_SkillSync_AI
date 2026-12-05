@@ -9,9 +9,10 @@
   c.refresh = function() {
     c.loading = true;
 
-    c.server.get({ action: 'refresh' }).then(function(response) {
+    c.server.get({ action: 'refresh', posting_id: c.data.posting_id }).then(function(response) {
       if (response && response.data) {
         c.data.postings = response.data.postings || [];
+        c.data.posting = response.data.posting || null;
         c.data.error = response.data.error || '';
       }
       c.loading = false;
@@ -21,8 +22,9 @@
   };
 
   c.apply = function(posting) {
-    if (!posting || !posting.posting_id || c.busy[posting.posting_id])
+    if (!posting || !posting.posting_id || c.busy[posting.posting_id]) {
       return;
+    }
 
     c.busy[posting.posting_id] = true;
     c.data.error = '';
@@ -35,10 +37,12 @@
       c.busy[posting.posting_id] = false;
 
       var result = response && response.data ? response.data : {};
-      if (result.error)
+      if (result.error) {
         c.data.error = result.error;
-      if (result.message)
+      }
+      if (result.message) {
         c.data.message = result.message;
+      }
 
       c.refresh();
     }, function() {
@@ -69,10 +73,12 @@
     );
 
     $scope.$on('$destroy', function() {
-      if (typeof stopPostings === 'function')
+      if (typeof stopPostings === 'function') {
         stopPostings();
-      if (typeof stopApplications === 'function')
+      }
+      if (typeof stopApplications === 'function') {
         stopApplications();
+      }
     });
   }
 };
@@ -96,6 +102,8 @@
         <roles>x_2311790_skills_0.student_profile_user,x_2311790_skills_0.admin,x_2311790_skills_0.student</roles>
         <script><![CDATA[(function() {
     data.user_id = gs.getUserID();
+    data.posting_id = $sp.getParameter('posting_id') || (input && input.posting_id) || '';
+    data.posting = null;
     data.postings = [];
     data.error = '';
     data.message = '';
@@ -104,7 +112,8 @@
         var service = new InternshipApplicationService();
 
         if (input && input.action === 'apply') {
-            var result = service.submit(input.posting_id);
+            var targetId = input.posting_id || data.posting_id;
+            var result = service.submit(targetId);
             if (!result.ok) {
                 data.error = result.message || result.code;
             } else {
@@ -117,36 +126,88 @@
             data.error = data.error || list.error;
         } else {
             data.postings = list.postings || [];
+
+            // If posting_id is in the URL, find that specific posting
+            if (data.posting_id) {
+                for (var i = 0; i < data.postings.length; i++) {
+                    if (data.postings[i].posting_id === data.posting_id) {
+                        data.posting = data.postings[i];
+                        break;
+                    }
+                }
+                if (!data.posting && !data.error) {
+                    data.error = 'Internship posting not found or is no longer open.';
+                }
+            }
         }
     } catch (e) {
         gs.error('posting_list_detail failed: ' + e);
-        data.error = 'Could not load internships: ' + (e.message || e);
+        data.error = 'Could not load internship: ' + (e.message || e);
     }
-})();]]></script>
+})();
+]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 11:57:00</sys_created_on>
         <sys_id>0bcbcf5487cd17903d6bcbf5cebb3566</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>6</sys_mod_count>
         <sys_name>Posting Detail-real</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_0bcbcf5487cd17903d6bcbf5cebb3566</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 12:03:47</sys_updated_on>
-        <template><![CDATA[<div class="ss-empty"
-     ng-if="c.data.postings && !c.data.error && c.data.postings.length === 0">
-  <div class="ss-empty__title">No open internships right now</div>
-  <div class="ss-empty__text">Check back when a manager publishes a new posting.</div>
-</div>
+        <sys_updated_on>2026-12-05 14:15:01</sys_updated_on>
+        <template><![CDATA[<div class="ss-container" style="max-width: 820px; margin: 24px auto;">
+  <!-- Back Link -->
+  <div style="margin-bottom: 16px;">
+    <a href="?id=browse_internships_student" style="text-decoration: none; font-weight: 500;">
+      &larr; Back
+    </a>
+  </div>
 
-<div class="ss-grid ss-grid--2"
-     ng-if="c.data.postings && c.data.postings.length">
-  <div class="ss-card"
-       ng-repeat="posting in c.data.postings track by posting.posting_id">
-    <!-- keep your existing card contents here -->
+  <!-- Alerts -->
+  <div class="alert alert-danger" ng-if="c.data.error">{{c.data.error}}</div>
+  <div class="alert alert-success" ng-if="c.data.message">{{c.data.message}}</div>
+
+  <!-- Single Posting Detail View -->
+  <div class="ss-card" ng-if="c.data.posting" style="padding: 24px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+      <div>
+        <h2 style="margin: 0 0 6px 0;">{{c.data.posting.title || c.data.posting.u_title}}</h2>
+        <div style="color: #64748b; font-size: 14px;" ng-if="c.data.posting.company || c.data.posting.location">
+          <span ng-if="c.data.posting.company">{{c.data.posting.company}}</span>
+          <span ng-if="c.data.posting.company && c.data.posting.location"> &bull; </span>
+          <span ng-if="c.data.posting.location">{{c.data.posting.location}}</span>
+        </div>
+      </div>
+
+      <!-- Apply Button / Applied State -->
+      <div>
+        <span class="label label-success" ng-if="c.data.posting.already_applied || c.data.posting.applied" style="padding: 8px 12px; font-size: 13px;">
+          Applied
+        </span>
+        <button class="btn btn-primary"
+                ng-if="!c.data.posting.already_applied && !c.data.posting.applied"
+                ng-disabled="c.busy[c.data.posting.posting_id]"
+                ng-click="c.apply(c.data.posting)">
+          {{c.busy[c.data.posting.posting_id] ? 'Submitting...' : 'Apply Now'}}
+        </button>
+      </div>
+    </div>
+
+    <hr style="margin: 20px 0;" />
+
+    <div ng-if="c.data.posting.description || c.data.posting.u_description">
+      <h4>Description</h4>
+      <p style="white-space: pre-line; line-height: 1.6;">{{c.data.posting.description || c.data.posting.u_description}}</p>
+    </div>
+
+    <div ng-if="c.data.posting.skills || c.data.posting.required_skills" style="margin-top: 16px;">
+      <h4>Required Skills</h4>
+      <p>{{c.data.posting.skills || c.data.posting.required_skills}}</p>
+    </div>
   </div>
 </div>
 ]]></template>

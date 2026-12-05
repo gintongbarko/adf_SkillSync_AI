@@ -3,21 +3,59 @@
         <category>custom</category>
         <client_script><![CDATA[api.controller = function($scope, $rootScope) {
   var c = this;
-  
-  // Set default selection
-  if (c.data.internships && c.data.internships.length > 0) {
-      c.selectedId = c.data.internships[0].sys_id;
-  }
+  c.pageSize = 6;
+  c.currentPage = 0;
+  c.selectedId = '';
+
+  c.totalPages = function() {
+    var list = $scope.data.internships || [];
+    return Math.max(1, Math.ceil(list.length / c.pageSize));
+  };
+
+  c.prevPage = function() {
+    if (c.currentPage > 0) c.currentPage--;
+  };
+
+  c.nextPage = function() {
+    if (c.currentPage + 1 < c.totalPages()) c.currentPage++;
+  };
 
   c.selectInternship = function(intern) {
-      c.selectedId = intern.sys_id;
-      
-      // Broadcast the selected internship to the Details widget
-      $rootScope.$broadcast('internshipSelected', intern);
+    c.selectedId = intern.sys_id;
+    // for the newer detail widget (expects the ID)
+    $rootScope.$broadcast('skillsync.internship.selected', intern.sys_id);
+    // for the older detail widget (expects the whole record)
+    $rootScope.$broadcast('internshipSelected', intern);
   };
 };]]></client_script>
         <controller_as>c</controller_as>
-        <css/>
+        <css>.ss-app .sb { height: calc(100vh - 65px); overflow: hidden; }&#13;
+&#13;
+.ss-app .sb .sb__list {&#13;
+  flex: 1 1 auto;&#13;
+  min-height: 0;&#13;
+  overflow-x: hidden;&#13;
+  overflow-y: auto;&#13;
+  padding-bottom: 140px; /* lets the last item scroll above the footer */&#13;
+}&#13;
+&#13;
+.sb .sb__item { flex-shrink: 0; min-width: 0; }&#13;
+&#13;
+.sb .sb__footer {&#13;
+  position: fixed;&#13;
+  bottom: 0;&#13;
+  width: 279px;          /* sidebar width minus its border */&#13;
+  height: 56px;&#13;
+  z-index: 20;&#13;
+  display: flex;&#13;
+  justify-content: space-between;&#13;
+  align-items: center;&#13;
+  gap: 8px;&#13;
+  padding: 0 12px;&#13;
+  background: #fff;&#13;
+  border-top: 1px solid #e2e8f0;&#13;
+  border-right: 1px solid #e2e8f0;&#13;
+}</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description>this is the current one</description>
@@ -56,29 +94,32 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-03 15:41:16</sys_created_on>
         <sys_id>546cad7387f813903d6bcbf5cebb35d1</sys_id>
-        <sys_mod_count>12</sys_mod_count>
+        <sys_mod_count>18</sys_mod_count>
         <sys_name>Copy of Internship List</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_546cad7387f813903d6bcbf5cebb35d1</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-03 17:39:49</sys_updated_on>
+        <sys_updated_on>2026-12-05 17:26:43</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
-  <aside class="ss-sidebar">
-    <nav class="ss-sidebar__nav">
-      
-      <div class="ss-job-card" 
-         ng-repeat="intern in data.internships track by intern.sys_id"
-         ng-class="{'is-selected': c.selectedId === intern.sys_id}"
-         ng-click="c.selectInternship(intern)"
-         style="cursor: pointer;">
-         
-        <h3 class="ss-job-card__title">{{ intern.u_title }}</h3>
-        
+  <aside class="ss-sidebar sb">
+    <nav class="ss-sidebar__nav sb__list">
+      <div class="ss-job-card sb__item"
+           ng-repeat="intern in data.internships | limitTo: c.pageSize : c.currentPage * c.pageSize track by intern.sys_id"
+           ng-class="{'is-selected': c.selectedId === intern.sys_id}"
+           ng-click="c.selectInternship(intern)">
+        <h3 class="ss-job-card__title" title="{{ intern.u_title }}">{{ intern.u_title }}</h3>
       </div>
-
     </nav>
+
+    <div class="sb__footer" ng-if="data.internships.length > c.pageSize">
+      <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm"
+              ng-click="c.prevPage()" ng-disabled="c.currentPage === 0">&larr; Prev</button>
+      <span class="ss-small">Page {{ c.currentPage + 1 }} of {{ c.totalPages() }}</span>
+      <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm"
+              ng-click="c.nextPage()" ng-disabled="c.currentPage + 1 >= c.totalPages()">Next &rarr;</button>
+    </div>
   </aside>
 </div>]]></template>
     </sp_widget>

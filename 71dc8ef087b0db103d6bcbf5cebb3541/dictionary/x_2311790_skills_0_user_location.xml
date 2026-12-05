@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="b7cfb798874557903d6bcbf5cebb3574" label="NearbyLocation" max_length="40" name="x_2311790_skills_0_user_location" type="collection">
+        <element label="Location Label" max_length="200" name="u_location_label" type="string"/>
+        <element label="Show Nearby" max_length="255" name="u_show_nearby" type="boolean"/>
+        <element label="Role" max_length="40" name="u_role" type="string"/>
+        <element label="Latitude" max_length="40" name="u_latitude" type="string"/>
+        <element label="User" max_length="32" name="u_user" reference="sys_user" type="reference"/>
+        <element label="Longitude" max_length="40" name="u_longitude" type="string"/>
+        <index name="index">
+            <element name="u_user"/>
+        </index>
+    </element>
+</database>

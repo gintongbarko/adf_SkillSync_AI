@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($location) {
+    var c = this;
+    var searched = false;
+    c.matches = [];
+
+    c.open = function() {
+        c.show = true;
+        if (!searched) c.find();
+    };
+
+    c.close = function() {
+        c.show = false;
+    };
+
+    c.find = function() {
+        if (c.loading || c.loadingReasons) return;
+        c.loading = true;
+        c.message = '';
+        c.server.get({ action: 'find' }).then(function(response) {
+            c.loading = false;
+            searched = response.data.ok;
+            c.matches = response.data.matches || [];
+            c.message = response.data.message;
+            if (c.matches.length) loadReasons();
+        }, function() {
+            c.loading = false;
+            c.message = 'Request failed. Please try again.';
+        });
+    };
+
+    function loadReasons() {
+        c.loadingReasons = true;
+        c.server.get({ action: 'reasons' }).then(function(response) {
+            var reasons = response.data.reasons || {};
+            c.matches.forEach(function(m) {
+                m.reason = reasons[m.internship_id] || '';
+            });
+            c.loadingReasons = false;
+        }, function() {
+            c.loadingReasons = false;
+        });
+    }
+
+    c.view = function(match) {
+        c.close();
+        $location.search({ id: 'internship_detail', posting_id: match.internship_id });
+    };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Find Matches Updated</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.matches = [];
+    data.reasons = {};
+    data.message = '';
+    data.ok = false;
+
+    var action = input && input.action;
+    if (action !== 'find' && action !== 'reasons') return;
+
+    try {
+        var userId = gs.getUserID();
+        var profile = new GlideRecord('x_2311790_skills_0_student_profile');
+        profile.addQuery('u_user', userId);
+        profile.orderByDesc('sys_updated_on');
+        profile.setLimit(1);
+        profile.query();
+
+        if (!profile.next()) {
+            data.message = 'Create your student profile first.';
+            return;
+        }
+        if (!profile.getValue('u_embedding')) {
+            data.message = 'Your profile has no embedding yet. Upload your resume or wait for processing.';
+            return;
+        }
+
+        var matches = new InternshipMatcher().findMatches(profile.getUniqueValue());
+
+        if (action === 'find') {
+            data.matches = matches;
+            data.ok = true;
+            if (!matches.length) data.message = 'No matching open internships found.';
+            return;
+        }
+
+        if (!matches.length) return;
+        var ids = matches.map(function(m) { return String(m.internship_id); });
+        var result = new MatchReasonService().generateReasons(userId, ids);
+        data.reasons = result.reasonsById || {};
+        data.ok = !result.error;
+    } catch (e) {
+        gs.error('Match widget failed: ' + e.message);
+        if (action === 'find') data.message = 'Matching failed. Please try again.';
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 13:15:17</sys_created_on>
+        <sys_id>192e9b58874157903d6bcbf5cebb3505</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Find Matches Updated</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_192e9b58874157903d6bcbf5cebb3505</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 13:24:47</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <button type="button" class="ss-btn ss-btn--primary" ng-click="c.open()">
+    Find Internship Matches
+  </button>
+
+  <div ng-if="c.show" ng-click="c.close()"
+       style="position:fixed; top:0; right:0; bottom:0; left:0; z-index:2000; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div class="ss-card" role="dialog" aria-modal="true" aria-label="Matched internships"
+         ng-click="$event.stopPropagation()"
+         style="width:100%; max-width:640px; max-height:90vh; overflow:auto; background:#fff; margin:0;">
+
+      <div class="ss-card__header" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>Your Matches</span>
+        <div>
+          <button type="button" class="ss-btn ss-btn--ghost ss-btn--sm"
+                  ng-click="c.find()" ng-disabled="c.loading || c.loadingReasons">Refresh</button>
+          <button type="button" class="ss-btn ss-btn--ghost ss-btn--sm" ng-click="c.close()">Close</button>
+        </div>
+      </div>
+
+      <div class="ss-card__body">
+        <div class="ss-empty" ng-if="c.loading">
+          <span class="ss-spinner ss-spinner--lg" aria-hidden="true"></span>
+          <div class="ss-empty__title">Finding your best matches</div>
+        </div>
+
+        <div class="ss-banner ss-banner--info" role="status" ng-if="!c.loading && c.message">
+          <div class="ss-banner__body">{{ c.message }}</div>
+        </div>
+
+        <div ng-if="!c.loading">
+          <div ng-repeat="m in c.matches track by m.internship_id" style="padding:16px 0; border-bottom:1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:8px;">
+              <strong>{{ m.title }}</strong>
+              <span class="ss-badge ss-badge--success">{{ m.percentage }}% match</span>
+            </div>
+            <p class="ss-text ss-muted" ng-if="m.reason">{{ m.reason }}</p>
+            <div class="ss-small" ng-if="c.loadingReasons">Writing reason...</div>
+            <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm" ng-click="c.view(m)">View internship</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

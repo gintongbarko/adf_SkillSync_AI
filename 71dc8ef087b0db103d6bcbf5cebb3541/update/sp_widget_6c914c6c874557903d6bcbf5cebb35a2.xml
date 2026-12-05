@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($location) {
+    var c = this;
+
+    c.view = function(job) {
+        if (!job || !job.sys_id) return;
+        $location.search({
+            id: 'internship_list',
+            sys_id: job.sys_id,
+            posting_id: job.sys_id
+        });
+    };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[api.controller = function() {
+    var c = this;
+};]]></link>
+        <name>Org Head Profile &amp; Internships</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.error = '';
+    data.profile = null;
+    data.internships = [];
+
+    var targetUserId = $sp.getParameter('user_id') || (input && input.user_id) || '';
+    var res = new NearbyLocationService().getOrgHeadProfile(gs.getUserID(), targetUserId);
+
+    if (!res.ok) {
+        data.error = res.error;
+        return;
+    }
+
+    data.profile = res.profile;
+    data.internships = (res.internships || []).map(function(job) {
+        job.sys_id = String(job.sys_id || job.posting_id || job.internship_id || '');
+        return job;
+    });
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 15:50:23</sys_created_on>
+        <sys_id>6c914c6c874557903d6bcbf5cebb35a2</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>Org Head Profile &amp; Internships</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_6c914c6c874557903d6bcbf5cebb35a2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 17:39:41</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-page ss-page--md ss-stack">
+
+    <div>
+      <a href="javascript:history.back()" class="ss-small">&larr; Back to Nearby Organizations</a>
+    </div>
+
+    <div class="ss-banner ss-banner--danger" role="alert" ng-if="c.data.error">
+      <div class="ss-banner__body">{{ c.data.error }}</div>
+    </div>
+
+    <div class="ss-card" ng-if="!c.data.error && c.data.profile">
+      <div class="ss-card__body ss-flex ss-flex-wrap ss-justify-between ss-items-start ss-gap-4">
+        <div>
+          <h2 class="ss-h2">{{ c.data.profile.name }}</h2>
+          <div class="ss-small ss-mt-2" ng-if="c.data.profile.email">
+            Contact: <a ng-href="mailto:{{ c.data.profile.email }}">{{ c.data.profile.email }}</a>
+          </div>
+        </div>
+        <span class="ss-badge" ng-if="c.data.profile.distance_km !== null && c.data.profile.distance_km !== undefined">
+          {{ c.data.profile.distance_km }} km away
+        </span>
+      </div>
+    </div>
+
+    <div class="ss-stack ss-stack--sm" ng-if="!c.data.error && c.data.profile">
+      <h3 class="ss-h3">Open Internships ({{ c.data.internships.length }})</h3>
+
+      <div class="ss-card" ng-if="!c.data.internships.length">
+        <div class="ss-card__body ss-muted ss-text-center">
+          This organization has no open internships right now.
+        </div>
+      </div>
+
+      <div class="ss-card" ng-repeat="job in c.data.internships track by job.sys_id">
+        <div class="ss-card__body">
+          <div class="ss-flex ss-flex-wrap ss-justify-between ss-items-start ss-gap-3">
+            <h4 class="ss-h4">{{ job.title }}</h4>
+            <div class="ss-flex ss-flex-wrap ss-gap-2">
+              <span class="ss-badge" ng-if="job.work_setup">{{ job.work_setup }}</span>
+              <span class="ss-badge" ng-if="job.allowance">{{ job.allowance }}</span>
+            </div>
+          </div>
+
+          <p class="ss-small ss-mt-2" ng-if="job.short_description">{{ job.short_description }}</p>
+
+    		<div style="display:flex; justify-content:flex-end; margin-top:12px;">
+  <a ng-href="?id=internship_list&sys_id={{ job.sys_id }}&posting_id={{ job.sys_id }}"
+     style="display:inline-block; padding:8px 14px; border-radius:6px; background:#2563eb; color:#fff; font-weight:600; text-decoration:none;">
+    View Internship &rarr;
+  </a>
+</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

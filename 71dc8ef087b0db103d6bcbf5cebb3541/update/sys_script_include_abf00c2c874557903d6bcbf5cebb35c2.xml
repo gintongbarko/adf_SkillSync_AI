@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.NearbyLocationService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>NearbyLocationService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var NearbyLocationService = Class.create();
+NearbyLocationService.prototype = {
+    TABLE: 'x_2311790_skills_0_user_location',
+    LOC_TABLE: 'x_2311790_skills_0_user_location',
+    POSTING_TABLE: 'x_2311790_skills_0_internship_posting',
+
+    initialize: function() {},
+
+    _isTrue: function(val) {
+        return val == '1' || val === 'true' || val === true;
+    },
+
+    // --- UPDATED: SAVE (Upsert) LOGIC ---
+    saveMyLocation: function(userId, label, lat, lng, showNearby) {
+        if (!userId) {
+            return { ok: false, error: 'User ID is required.' };
+        }
+        if (!lat || !lng) {
+            return { ok: false, error: 'Latitude and Longitude are required.' };
+        }
+
+        var gr = new GlideRecord(this.TABLE);
+        gr.addQuery('u_user', userId);
+        gr.setLimit(1);
+        gr.query();
+
+        var isUpdate = gr.next();
+
+        if (!isUpdate) {
+            gr.initialize();
+            gr.setValue('u_user', userId);
+        }
+
+        gr.setValue('u_location_label', label);
+        gr.setValue('u_latitude', lat);
+        gr.setValue('u_longitude', lng);
+        gr.setValue('u_show_nearby', showNearby ? true : false);
+        
+        // If this is an org head, set the role so findNearby works
+        if (gs.hasRole('x_2311790_skills_0.org_head')) {
+            gr.setValue('u_role', 'org_head');
+        } else {
+            gr.setValue('u_role', 'student');
+        }
+
+        var recordId;
+        if (isUpdate) {
+            recordId = gr.update();
+        } else {
+            recordId = gr.insert();
+        }
+
+        if (recordId) {
+            return {
+                ok: true,
+                location: {
+                    sys_id: recordId,
+                    label: label,
+                    lat: lat,
+                    lng: lng,
+                    show_nearby: showNearby
+                }
+            };
+        } else {
+            return { ok: false, error: 'Failed to save location to the database.' };
+        }
+    },
+
+    getMyLocation: function(userId) {
+        var gr = new GlideRecord(this.TABLE);
+        gr.addQuery('u_user', userId);
+        gr.setLimit(1);
+        gr.query();
+        if (!gr.next()) {
+            return { label: '', lat: '', lng: '', show_nearby: false };
+        }
+        return {
+            label: gr.getValue('u_location_label') || '',
+            lat: gr.getValue('u_latitude') || '',
+            lng: gr.getValue('u_longitude') || '',
+            show_nearby: this._isTrue(gr.getValue('u_show_nearby'))
+        };
+    },
+
+    findNearby: function(userId, radiusKm) {
+        radiusKm = Number(radiusKm) || 10;
+        var me = this.getMyLocation(userId);
+        var myLat = parseFloat(me.lat);
+        var myLng = parseFloat(me.lng);
+
+        if (isNaN(myLat) || isNaN(myLng)) {
+            return { people: [], error: 'location_not_set' };
+        }
+
+        var dLat = radiusKm / 111.0;
+        var dLng = radiusKm / (111.0 * Math.cos(myLat * Math.PI / 180));
+
+        var gr = new GlideRecord(this.TABLE);
+        gr.addQuery('u_role', 'org_head');
+        gr.addQuery('u_user', '!=', userId);
+        gr.addQuery('u_show_nearby', 'IN', '1,true');
+        gr.query();
+
+        var people = [];
+        while (gr.next()) {
+            var lat = parseFloat(gr.getValue('u_latitude'));
+            var lng = parseFloat(gr.getValue('u_longitude'));
+            if (isNaN(lat) || isNaN(lng)) continue;
+            if (Math.abs(lat - myLat) > dLat || Math.abs(lng - myLng) > dLng) continue;
+
+            var dist = this._haversineKm(myLat, myLng, lat, lng);
+            if (dist <= radiusKm) {
+                var orgUserId = gr.getValue('u_user');
+                people.push({
+                    user_id: orgUserId,
+                    name: gr.getDisplayValue('u_user') || 'Org Head',
+                    role: gr.getDisplayValue('u_role') || 'Org Head',
+                    role_value: 'org_head',
+                    location_label: gr.getValue('u_location_label') || '',
+                    distance_km: Math.round(dist * 10) / 10,
+                    open_internships_count: this._countOpenInternships(orgUserId)
+                });
+            }
+        }
+
+        people.sort(function(a, b) {
+            return a.distance_km - b.distance_km;
+        });
+
+        return { people: people, error: '' };
+    },
+
+    getOrgHeadProfile: function(viewerUserId, targetUserId) {
+        if (!targetUserId) {
+            return { ok: false, error: 'Missing org head ID.' };
+        }
+
+        var locGr = new GlideRecord(this.LOC_TABLE);
+        locGr.addQuery('u_user', targetUserId);
+        locGr.addQuery('u_role', 'org_head');
+        locGr.addQuery('u_show_nearby', 'IN', '1,true');
+        locGr.setLimit(1);
+        locGr.query();
+
+        if (!locGr.next()) {
+            return { ok: false, error: 'Org head profile is unavailable or private.' };
+        }
+
+        var userGr = new GlideRecord('sys_user');
+        var userName = locGr.getDisplayValue('u_user') || 'Org Head';
+        var userEmail = '';
+        var userTitle = '';
+        if (userGr.get(targetUserId)) {
+            userName = userGr.getDisplayValue('name') || userName;
+            userEmail = userGr.getValue('email') || '';
+            userTitle = userGr.getValue('title') || '';
+        }
+
+        var distanceKm = null;
+        var me = this.getMyLocation(viewerUserId);
+        var myLat = parseFloat(me.lat);
+        var myLng = parseFloat(me.lng);
+        var theirLat = parseFloat(locGr.getValue('u_latitude'));
+        var theirLng = parseFloat(locGr.getValue('u_longitude'));
+        if (!isNaN(myLat) && !isNaN(myLng) && !isNaN(theirLat) && !isNaN(theirLng)) {
+            distanceKm = Math.round(this._haversineKm(myLat, myLng, theirLat, theirLng) * 10) / 10;
+        }
+
+        var createdByUserName = userGr.isValidRecord() ? userGr.getValue('user_name') : '';
+        var internships = [];
+        var postGr = new GlideRecord(this.POSTING_TABLE);
+        if (createdByUserName) {
+            postGr.addQuery('sys_created_by', createdByUserName);
+        } else {
+            postGr.addQuery('sys_created_by', 'NONE');
+        }
+        postGr.addQuery('u_status', 'open');
+        postGr.orderByDesc('sys_created_on');
+        postGr.query();
+
+        while (postGr.next()) {
+            internships.push({
+                sys_id: postGr.getUniqueValue(),
+                title: postGr.getValue('u_title') || 'Untitled Internship',
+                short_description: postGr.getValue('u_short_description') || postGr.getValue('u_description') || '',
+                work_setup: postGr.getDisplayValue('u_work_setup') || '',
+                allowance: postGr.getDisplayValue('u_allowance') || '',
+                required_skills: postGr.getValue('u_required_skills') || ''
+            });
+        }
+
+        return {
+            ok: true,
+            profile: {
+                user_id: targetUserId,
+                name: userName,
+                title: userTitle || 'Organization Head',
+                email: userEmail,
+                location_label: locGr.getValue('u_location_label') || '',
+                distance_km: distanceKm
+            },
+            internships: internships
+        };
+    },
+
+    _countOpenInternships: function(userId) {
+        var u = new GlideRecord('sys_user');
+        if (!u.get(userId)) return 0;
+        var ga = new GlideAggregate(this.POSTING_TABLE);
+        ga.addQuery('sys_created_by', u.getValue('user_name'));
+        ga.addQuery('u_status', 'open');
+        ga.addAggregate('COUNT');
+        ga.query();
+        return ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+    },
+
+    _geocode: function(queryText) {
+        try {
+            var url = 'https://nominatim.openstreetmap.org/search?q=' +
+                encodeURIComponent(queryText) +
+                '&format=json&limit=1';
+
+            var r = new sn_ws.RESTMessageV2();
+            r.setHttpMethod('get');
+            r.setEndpoint(url);
+            r.setRequestHeader('User-Agent', 'SkillSyncServiceNow/1.0');
+            r.setHttpTimeout(5000);
+
+            var res = r.execute();
+            if (res.getStatusCode() === 200) {
+                var hits = JSON.parse(res.getBody());
+                if (hits && hits.length) {
+                    return { lat: hits[0].lat, lng: hits[0].lon };
+                }
+            }
+        } catch (e) {
+            gs.warn('[NearbyLocationService] Nominatim forward failed, using fallback: ' + e.message);
+        }
+
+        return new GeocodeFallbackService().forwardGeocode(queryText);
+    },
+
+    _reverseGeocode: function(lat, lng) {
+        try {
+            var url = 'https://nominatim.openstreetmap.org/reverse?lat=' +
+                encodeURIComponent(lat) +
+                '&lon=' +
+                encodeURIComponent(lng) +
+                '&format=json';
+
+            var r = new sn_ws.RESTMessageV2();
+            r.setHttpMethod('get');
+            r.setEndpoint(url);
+            r.setRequestHeader('User-Agent', 'SkillSyncServiceNow/1.0');
+            r.setHttpTimeout(5000);
+
+            var res = r.execute();
+            if (res.getStatusCode() === 200) {
+                var data = JSON.parse(res.getBody());
+                var addr = data && data.address ? data.address : {};
+                var area = addr.suburb || addr.neighbourhood || addr.quarter || addr.city_district || '';
+                var city = addr.city || addr.town || addr.municipality || '';
+                if (area && city) return area + ', ' + city;
+                if (city || area) return city || area;
+            }
+        } catch (e) {
+            gs.warn('[NearbyLocationService] Nominatim reverse failed, using fallback: ' + e.message);
+        }
+
+        return new GeocodeFallbackService().reverseGeocode(lat, lng);
+    },
+
+    _haversineKm: function(lat1, lon1, lat2, lon2) {
+        var toRad = function(d) { return d * Math.PI / 180; };
+        var R = 6371;
+        var dLat = toRad(lat2 - lat1);
+        var dLon = toRad(lon2 - lon1);
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    },
+
+    type: 'NearbyLocationService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 15:47:52</sys_created_on>
+        <sys_id>abf00c2c874557903d6bcbf5cebb35c2</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>NearbyLocationService</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_abf00c2c874557903d6bcbf5cebb35c2</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 16:24:21</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.GeocodeFallbackService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>GeocodeFallbackService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var GeocodeFallbackService = Class.create();
+GeocodeFallbackService.prototype = {
+    initialize: function() {},
+
+    // Local offline fallback hubs (extend as needed)
+    LOCAL_HUBS: [
+        { keys: ['it park', 'apás', 'apas'], lat: '10.330', lng: '123.906', label: 'IT Park, Cebu City' },
+        { keys: ['lahug'], lat: '10.334', lng: '123.899', label: 'Lahug, Cebu City' },
+        { keys: ['ayala', 'cebu business park', 'cbp'], lat: '10.318', lng: '123.905', label: 'Cebu Business Park, Cebu City' },
+        { keys: ['mabolo'], lat: '10.322', lng: '123.913', label: 'Mabolo, Cebu City' },
+        { keys: ['banilad'], lat: '10.342', lng: '123.912', label: 'Banilad, Cebu City' },
+        { keys: ['talamban'], lat: '10.371', lng: '123.918', label: 'Talamban, Cebu City' },
+        { keys: ['fuente', 'osmena', 'osmeña', 'capitol'], lat: '10.310', lng: '123.893', label: 'Fuente / Capitol, Cebu City' },
+        { keys: ['colon', 'downtown', 'sto nino', 'santo niño'], lat: '10.296', lng: '123.901', label: 'Downtown, Cebu City' },
+        { keys: ['labangon', 'tisa'], lat: '10.301', lng: '123.880', label: 'Labangon, Cebu City' },
+        { keys: ['guadalupe'], lat: '10.323', lng: '123.884', label: 'Guadalupe, Cebu City' },
+        { keys: ['srp', 'south road properties'], lat: '10.273', lng: '123.881', label: 'South Road Properties, Cebu City' },
+        { keys: ['mandaue', 'subangdaku', 'tipolo'], lat: '10.333', lng: '123.936', label: 'Mandaue City' },
+        { keys: ['mactan newtown', 'maribago'], lat: '10.309', lng: '124.005', label: 'Mactan Newtown, Lapu-Lapu City' },
+        { keys: ['lapu-lapu', 'lapu lapu', 'mactan', 'pusok'], lat: '10.310', lng: '123.949', label: 'Lapu-Lapu City' },
+        { keys: ['talisay', 'tabunok'], lat: '10.245', lng: '123.849', label: 'Talisay City' },
+        { keys: ['consolacion'], lat: '10.376', lng: '123.957', label: 'Consolacion, Cebu' },
+        { keys: ['liloan'], lat: '10.401', lng: '123.998', label: 'Liloan, Cebu' },
+        { keys: ['minglanilla'], lat: '10.245', lng: '123.796', label: 'Minglanilla, Cebu' },
+        { keys: ['cebu city', 'cebu'], lat: '10.316', lng: '123.885', label: 'Cebu City' }
+    ],
+
+    forwardGeocode: function(queryText) {
+        if (!queryText) return null;
+
+        // 1. Try Photon (Komoot)
+        var hit = this._photonForward(queryText);
+        if (hit) return hit;
+
+        // 2. Try Open-Meteo Geocoding
+        hit = this._openMeteoForward(queryText);
+        if (hit) return hit;
+
+        // 3. Offline local hub match
+        return this._localForward(queryText);
+    },
+
+    reverseGeocode: function(lat, lng) {
+        var numLat = parseFloat(lat);
+        var numLng = parseFloat(lng);
+        if (isNaN(numLat) || isNaN(numLng)) return '';
+
+        // 1. Try Photon reverse
+        var label = this._photonReverse(numLat, numLng);
+        if (label) return label;
+
+        // 2. Nearest local hub within 8 km
+        return this._localReverse(numLat, numLng, 8);
+    },
+
+    _requestGetJson: function(url) {
+        var r = new sn_ws.RESTMessageV2();
+        r.setHttpMethod('get');
+        r.setEndpoint(url);
+        r.setRequestHeader('Accept', 'application/json');
+        r.setRequestHeader('User-Agent', 'SkillSyncServiceNow/1.0');
+        r.setHttpTimeout(5000);
+
+        var res = r.execute();
+        var status = res ? res.getStatusCode() : 0;
+        if (status !== 200) {
+            return null;
+        }
+
+        var bodyText = res.getBody();
+        if (!bodyText) {
+            return null;
+        }
+
+        return JSON.parse(bodyText);
+    },
+
+    _photonForward: function(queryText) {
+        try {
+            var url = 'https://photon.komoot.io/api/?q=' +
+                encodeURIComponent(String(queryText).trim()) +
+                '&limit=1';
+
+            var body = this._requestGetJson(url);
+            var features = body && body.features ? body.features : [];
+            if (!features.length || !features[0].geometry || !features[0].geometry.coordinates) {
+                return null;
+            }
+
+            // GeoJSON coordinates are [lng, lat]
+            var coords = features[0].geometry.coordinates;
+            var lat = parseFloat(coords[1]);
+            var lng = parseFloat(coords[0]);
+            if (isNaN(lat) || isNaN(lng)) {
+                return null;
+            }
+
+            return {
+                lat: lat.toFixed(3),
+                lng: lng.toFixed(3),
+                source: 'photon'
+            };
+        } catch (e) {
+            gs.warn('[GeocodeFallbackService] Photon forward failed: ' + e.message);
+            return null;
+        }
+    },
+
+    _openMeteoForward: function(queryText) {
+        try {
+            // Open-Meteo works best with the primary place name before a comma
+            var cleanQuery = String(queryText).split(',')[0].trim();
+            if (!cleanQuery) return null;
+
+            var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
+                encodeURIComponent(cleanQuery) +
+                '&count=1&language=en&format=json';
+
+            var body = this._requestGetJson(url);
+            var results = body && body.results ? body.results : [];
+            if (!results.length) return null;
+
+            var lat = parseFloat(results[0].latitude);
+            var lng = parseFloat(results[0].longitude);
+            if (isNaN(lat) || isNaN(lng)) {
+                return null;
+            }
+
+            return {
+                lat: lat.toFixed(3),
+                lng: lng.toFixed(3),
+                source: 'open-meteo'
+            };
+        } catch (e) {
+            gs.warn('[GeocodeFallbackService] Open-Meteo forward failed: ' + e.message);
+            return null;
+        }
+    },
+
+    _photonReverse: function(lat, lng) {
+        try {
+            var url = 'https://photon.komoot.io/reverse?lat=' +
+                encodeURIComponent(String(lat)) +
+                '&lon=' +
+                encodeURIComponent(String(lng));
+
+            var body = this._requestGetJson(url);
+            var features = body && body.features ? body.features : [];
+            if (!features.length || !features[0].properties) return '';
+
+            var p = features[0].properties;
+            var area = p.district || p.suburb || p.locality || p.name || '';
+            var city = p.city || p.county || p.state || '';
+            if (area && city && String(area).toLowerCase() !== String(city).toLowerCase()) {
+                return area + ', ' + city;
+            }
+            return city || area || '';
+        } catch (e) {
+            gs.warn('[GeocodeFallbackService] Photon reverse failed: ' + e.message);
+            return '';
+        }
+    },
+
+    _localForward: function(queryText) {
+        var q = String(queryText).toLowerCase().trim();
+        for (var i = 0; i < this.LOCAL_HUBS.length; i++) {
+            var hub = this.LOCAL_HUBS[i];
+            for (var j = 0; j < hub.keys.length; j++) {
+                if (q.indexOf(hub.keys[j]) !== -1) {
+                    return {
+                        lat: hub.lat,
+                        lng: hub.lng,
+                        label: hub.label,
+                        source: 'local_hub'
+                    };
+                }
+            }
+        }
+        return null;
+    },
+
+    _localReverse: function(lat, lng, maxKm) {
+        var bestLabel = '';
+        var bestDist = maxKm;
+        for (var i = 0; i < this.LOCAL_HUBS.length; i++) {
+            var hub = this.LOCAL_HUBS[i];
+            var d = this._haversineKm(lat, lng, parseFloat(hub.lat), parseFloat(hub.lng));
+            if (d <= bestDist) {
+                bestDist = d;
+                bestLabel = hub.label;
+            }
+        }
+        return bestLabel;
+    },
+
+    _haversineKm: function(lat1, lon1, lat2, lon2) {
+        var toRad = function(d) { return d * Math.PI / 180; };
+        var R = 6371;
+        var dLat = toRad(lat2 - lat1);
+        var dLon = toRad(lon2 - lon1);
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    },
+
+    type: 'GeocodeFallbackService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-05 15:51:56</sys_created_on>
+        <sys_id>0fe10ca8874557903d6bcbf5cebb35aa</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>GeocodeFallbackService</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_0fe10ca8874557903d6bcbf5cebb35aa</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-05 16:06:36</sys_updated_on>
+    </sys_script_include>
+</record_update>

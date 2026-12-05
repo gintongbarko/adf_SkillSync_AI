@@ -16,15 +16,15 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-24 11:35:42</sys_created_on>
         <sys_id>2fdd9ab48734db103d6bcbf5cebb35b3</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name>Resume Uploader - Container 1</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_container_2fdd9ab48734db103d6bcbf5cebb35b3</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-24 11:35:42</sys_updated_on>
+        <sys_updated_on>2026-12-05 14:29:54</sys_updated_on>
         <title/>
-        <width>container</width>
+        <width>fluid</width>
     </sp_container>
 </record_update>
