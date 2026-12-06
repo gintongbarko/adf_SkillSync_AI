@@ -13,6 +13,7 @@
         <operation display_value="read">read</operation>
         <script><![CDATA[var isAdmin = gs.hasRole('x_2311790_skills_0.admin') || gs.hasRole('admin');
 var isRecruiter = gs.hasRole('x_2311790_skills_0.recruiter');
+var isOrgHead = gs.hasRole('x_2311790_skills_0.org_head');
 var tableName = current.getValue('table_name') || '';
 var tableSysId = current.getValue('table_sys_id') || '';
 var isOwner = false;
@@ -23,14 +24,14 @@ if (tableName == 'x_2311790_skills_0_student_profile' && tableSysId) {
         isOwner = ownerId != '' && ownerId == gs.getUserID();
     }
 }
-answer = isAdmin || isRecruiter || isOwner;]]></script>
+answer = isAdmin || isRecruiter || isOrgHead || isOwner;]]></script>
         <security_attribute/>
         <sys_class_name>sys_security_acl</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-25 00:00:00</sys_created_on>
         <sys_id>e1000030000000000000000000000001</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name>sys_attachment.x_2311790_skills_0.admin</sys_name>
+        <sys_name>sys_attachment</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>

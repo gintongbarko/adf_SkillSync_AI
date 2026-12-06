@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl">
+    <sys_security_acl action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <admin_overrides>true</admin_overrides>
+        <advanced>true</advanced>
+        <applies_to/>
+        <condition/>
+        <controlled_by_refs/>
+        <decision_type>allow</decision_type>
+        <description>Attachment doc ACL for read on SkillSync resume attachments. Required to allow file download/view.</description>
+        <local_or_existing>Existing</local_or_existing>
+        <name>sys_attachment_doc</name>
+        <operation display_value="read">read</operation>
+        <script><![CDATA[var isAdmin = gs.hasRole('x_2311790_skills_0.admin') || gs.hasRole('admin');
+var isRecruiter = gs.hasRole('x_2311790_skills_0.recruiter');
+var isOrgHead = gs.hasRole('x_2311790_skills_0.org_head');
+var attachmentSysId = current.getValue('sys_attachment') || '';
+var isOwner = false;
+if (attachmentSysId) {
+    var att = new GlideRecord('sys_attachment');
+    if (att.get(attachmentSysId)) {
+        var tableName = att.getValue('table_name') || '';
+        var tableSysId = att.getValue('table_sys_id') || '';
+        if (tableName == 'x_2311790_skills_0_student_profile' && tableSysId) {
+            var profile = new GlideRecord('x_2311790_skills_0_student_profile');
+            if (profile.get(tableSysId)) {
+                var ownerId = profile.getValue('u_user') || '';
+                isOwner = ownerId != '' && ownerId == gs.getUserID();
+            }
+        }
+    }
+}
+answer = isAdmin || isRecruiter || isOrgHead || isOwner;]]></script>
+        <security_attribute/>
+        <sys_class_name>sys_security_acl</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 11:26:02</sys_created_on>
+        <sys_id>7214ba939db44f10acee7f39bca3527c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>sys_attachment_doc</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_security_acl_7214ba939db44f10acee7f39bca3527c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 11:26:02</sys_updated_on>
+        <type display_value="record">record</type>
+    </sys_security_acl>
+</record_update>
