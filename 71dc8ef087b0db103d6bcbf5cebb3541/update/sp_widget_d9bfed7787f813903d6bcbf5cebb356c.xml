@@ -82,14 +82,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-03 15:56:02</sys_created_on>
         <sys_id>d9bfed7787f813903d6bcbf5cebb356c</sys_id>
-        <sys_mod_count>15</sys_mod_count>
+        <sys_mod_count>16</sys_mod_count>
         <sys_name>SkillSync Header</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_d9bfed7787f813903d6bcbf5cebb356c</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 17:02:13</sys_updated_on>
+        <sys_updated_on>2026-12-06 09:45:25</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <header class="hdr">
     <div class="hdr__inner">
@@ -102,39 +102,50 @@
         <span>SkillSync</span>
       </a>
 
-      
- 
-      
       <nav class="hdr__nav">
-        
-
-        
-      <!-- STUDENT NAVIGATION -->
-      <div class="hdr__group" ng-if="data.isStudent" style="display: flex; align-items: center; gap: 24px; margin-right: 16px; padding-right: 16px;">
-          <a class="hdr__link" ng-class="{'is-active': c.page === 'browse_internships_student'}"
+        <!-- STUDENT NAVIGATION -->
+        <div class="hdr__group hdr__group--student" ng-if="data.isStudent">
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'browse_internships_student'}"
              href="/skillsync?id=browse_internships_student">Internships</a>
 
-                 <!-- EVERYONE -->
-    <a class="hdr__link" ng-class="{'is-active': c.page === 'my_profile'}"
-       href="/skillsync?id=my_profile">Profile</a>
-        
-          <a class="hdr__link" ng-class="{'is-active': c.page === 'nearby_orgs'}"
-             href="/skillsync?id=nearby_orgs"> Discover </a>
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'my_applications'}"
+             href="/skillsync?id=my_applications">My Applications</a>
 
-          <a class="hdr__link" ng-class="{'is-active': c.page === 'my_matches'}"
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'nearby_orgs'}"
+             href="/skillsync?id=nearby_orgs">Discover</a>
+
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'my_matches'}"
              href="/skillsync?id=my_matches">Matches</a>
 
-          <a class="hdr__link" ng-class="{'is-active': c.page === 'student_resume_upload'}"
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'student_resume_upload'}"
              href="/skillsync?id=student_resume_upload">My Resume</a>
-      </div>
 
-      <!-- ORG HEAD NAVIGATION -->
-      <div class="hdr__group" ng-if="data.isOrgHead" style="display: flex; align-items: center; gap: 24px;">
-          <a class="hdr__link" ng-class="{'is-active': c.page === 'review_applications'}"
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'my_profile'}"
+             href="/skillsync?id=my_profile">Profile</a>
+        </div>
+
+        <!-- ORG HEAD NAVIGATION -->
+        <div class="hdr__group hdr__group--org" ng-if="data.isOrgHead">
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'review_applications'}"
              href="/skillsync?id=review_applications">Applicants</a>
 
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'manage_offers'}"
+             href="/skillsync?id=manage_offers">Manage Offers</a>
+
+          <a class="hdr__link"
+             ng-class="{'is-active': c.page === 'my_profile'}"
+             href="/skillsync?id=my_profile">Profile</a>
+
           <a class="hdr__cta" href="/skillsync?id=internship_posting_upload">Post Internship</a>
-</div>
+        </div>
       </nav>
     </div>
   </header>
