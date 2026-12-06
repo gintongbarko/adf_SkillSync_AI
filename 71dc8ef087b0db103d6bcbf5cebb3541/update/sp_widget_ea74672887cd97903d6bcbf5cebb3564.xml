@@ -1,68 +1,183 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[api.controller = function($scope, spUtil) {
+        <client_script><![CDATA[api.controller = function($scope) {
     var c = this;
     c.busy = {};
     c.loading = false;
+    c.selectedApp = null;
+    c.showModal = false;
+    c.modalDetails = '';
+    c.modalError = '';
+    c.modalBusy = false;
 
-    c.refresh = function() {
-        c.loading = true;
-        c.server.get({ action: 'refresh' }).then(function(response) {
-            if (response && response.data) {
-                c.data.offers = response.data.offers || [];
-                c.data.error = response.data.error || '';
+    // Apply the server response (fresh list + banners) in one place
+    function applyResult(result, keepMessage) {
+        c.data.applications = result.applications || [];
+        c.data.error = result.error || '';
+        c.data.message = keepMessage ? (result.message || '') : '';
+    }
+
+    c.openCreateModal = function(app) {
+        c.selectedApp = app;
+        c.modalDetails = '';
+        c.modalError = '';
+        c.modalBusy = false;
+        c.showModal = true;
+    };
+
+    c.closeModal = function() {
+        c.showModal = false;
+        c.selectedApp = null;
+    };
+
+    c.confirmCreateOffer = function() {
+        if (!c.selectedApp || c.modalBusy) {
+            return;
+        }
+        c.modalBusy = true;
+        c.modalError = '';
+
+        c.server.get({
+            action: 'create',
+            application_id: c.selectedApp.application_id,
+            details: c.modalDetails
+        }).then(function(response) {
+            c.modalBusy = false;
+            var result = response && response.data ? response.data : {};
+            if (result.error) {
+                // Keep the modal open and show the error inside it
+                c.modalError = result.error;
+                return;
             }
-            c.loading = false;
+            c.closeModal();
+            applyResult(result, true);
         }, function() {
-            c.loading = false;
+            c.modalBusy = false;
+            c.modalError = 'Failed to create offer';
         });
     };
 
-    c.respond = function(offer, decision) {
-        if (!offer || !offer.offer_id || c.busy[offer.offer_id]) {
+    c.sendOffer = function(app) {
+        if (!app || !app.offer_id || c.busy[app.application_id]) {
             return;
         }
 
-        c.busy[offer.offer_id] = true;
+        c.busy[app.application_id] = true;
         c.data.error = '';
         c.data.message = '';
 
-        c.server.get({ action: decision, offer_id: offer.offer_id }).then(function(response) {
-            c.busy[offer.offer_id] = false;
+        c.server.get({
+            action: 'send',
+            offer_id: app.offer_id
+        }).then(function(response) {
+            c.busy[app.application_id] = false;
             var result = response && response.data ? response.data : {};
-            if (result.error) {
-                c.data.error = result.error;
-            }
-            if (result.message) {
-                c.data.message = result.message;
-            }
-            c.refresh();
+            applyResult(result, true);
         }, function() {
-            c.busy[offer.offer_id] = false;
+            c.busy[app.application_id] = false;
+            c.data.error = 'Failed to send offer';
         });
     };
-
-    if (c.data.user_id) {
-        var stop = spUtil.recordWatch(
-            $scope,
-            'x_2311790_skills_0_internship_offer',
-            'u_application.student_id=' + c.data.user_id,
-            function() {
-                c.refresh();
-            }
-        );
-
-        $scope.$on('$destroy', function() {
-            if (typeof stop === 'function') {
-                stop();
-            }
-        });
-    }
-}
-]]></client_script>
+};]]></client_script>
         <controller_as>c</controller_as>
-        <css/>
+        <css>/* Modal styles - no external dependencies */&#13;
+.ss-modal-backdrop {&#13;
+  position: fixed;&#13;
+  top: 0; left: 0; right: 0; bottom: 0;&#13;
+  background: rgba(0, 0, 0, 0.5);&#13;
+  z-index: 1050;&#13;
+  display: flex;&#13;
+  align-items: center;&#13;
+  justify-content: center;&#13;
+  padding: 16px;&#13;
+  overflow-y: auto;&#13;
+}&#13;
+&#13;
+.ss-modal {&#13;
+  position: relative;&#13;
+  width: 100%;&#13;
+  max-width: 600px;&#13;
+  max-height: 90vh;&#13;
+  margin: 0;&#13;
+  background: #fff;&#13;
+  color: #24292e;&#13;
+  border-radius: 6px;&#13;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);&#13;
+  display: flex;&#13;
+  flex-direction: column;&#13;
+}tion: slideUp 0.2s ease-out;&#13;
+}&#13;
+&#13;
+.ss-modal__header {&#13;
+  display: flex;&#13;
+  justify-content: space-between;&#13;
+  align-items: center;&#13;
+  padding: 16px 20px;&#13;
+  border-bottom: 1px solid #e1e4e8;&#13;
+}&#13;
+&#13;
+.ss-modal__title {&#13;
+  margin: 0;&#13;
+  font-size: 1.1rem;&#13;
+  font-weight: 600;&#13;
+  color: #24292e;&#13;
+}&#13;
+&#13;
+.ss-modal__close {&#13;
+  background: none;&#13;
+  border: none;&#13;
+  font-size: 1.5rem;&#13;
+  line-height: 1;&#13;
+  color: #6a737d;&#13;
+  cursor: pointer;&#13;
+  padding: 0;&#13;
+}&#13;
+&#13;
+.ss-modal__close:hover {&#13;
+  color: #24292e;&#13;
+}&#13;
+&#13;
+.ss-modal__body {&#13;
+  padding: 20px;&#13;
+  overflow-y: auto;&#13;
+}&#13;
+&#13;
+.ss-modal__footer {&#13;
+  display: flex;&#13;
+  justify-content: flex-end;&#13;
+  gap: 8px;&#13;
+  padding: 16px 20px;&#13;
+  border-top: 1px solid #e1e4e8;&#13;
+}&#13;
+&#13;
+.form-group {&#13;
+  margin-bottom: 16px;&#13;
+}&#13;
+&#13;
+.form-group label {&#13;
+  display: block;&#13;
+  margin-bottom: 6px;&#13;
+  font-weight: 500;&#13;
+  color: #24292e;&#13;
+  font-size: 0.875rem;&#13;
+}&#13;
+&#13;
+.form-control {&#13;
+  width: 100%;&#13;
+  padding: 8px 12px;&#13;
+  font-size: 0.875rem;&#13;
+  border: 1px solid #d0d7de;&#13;
+  border-radius: 4px;&#13;
+  box-sizing: border-box;&#13;
+}&#13;
+&#13;
+.form-control:focus {&#13;
+  outline: none;&#13;
+  border-color: #0969da;&#13;
+  box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);&#13;
+}&#13;
+</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description/>
@@ -78,27 +193,76 @@
         <option_schema/>
         <public>false</public>
         <roles/>
-        <script><![CDATA[(function() {
+        <script><![CDATA[(function () {
     data.applications = [];
     data.error = '';
     data.message = '';
 
+    var service = new InternshipOfferService();
+    var inputData = input || {};
+    var action = inputData.action || '';
+
     try {
-        var service = new InternshipOfferService();
+        if (action === 'create') {
+            var createResult = service.create(
+                inputData.application_id,
+                { details: inputData.details || '' }
+            );
+
+            if (!createResult.ok) {
+                data.error = createResult.message || 'Could not create offer.';
+            } else {
+                data.message = createResult.message || 'Offer created.';
+            }
+        } else if (action === 'send') {
+            var sendResult = service.send(inputData.offer_id);
+
+            if (!sendResult.ok) {
+                data.error = sendResult.message || 'Could not send offer.';
+            } else {
+                data.message = sendResult.message || 'Offer sent.';
+            }
+        }
+
         var result = service.getForManager(gs.getUserID());
 
+        gs.info('Offer Management widget: result.ok=' + (result && result.ok) + ', apps=' + (result && result.applications ? result.applications.length : 'undefined'));
+
         if (!result || !result.ok) {
-            data.error = result && result.message
-                ? result.message
-                : 'Applications could not be loaded.';
+            data.error = data.error || (result && result.message) ||
+                'Applications could not be loaded.';
             return;
         }
 
-        data.applications = result.applications || [];
-    } catch (e) {
-        gs.error('Manager offers widget failed: ' + e.message);
-        data.error = 'Applications could not be loaded.';
-    }
+        data.applications = (result.applications || []).map(function (app) {
+            var status = app.offer_status || '';
+
+            app.can_create = !app.offer_id;
+            app.can_send = status === 'draft';
+
+            if (status === 'draft') {
+                app.offer_status_label = 'Draft';
+                app.offer_status_class = 'ss-badge--neutral';
+            } else if (status === 'sent') {
+                app.offer_status_label = 'Sent';
+                app.offer_status_class = 'ss-badge--info';
+            } else if (status === 'accepted') {
+                app.offer_status_label = 'Accepted';
+                app.offer_status_class = 'ss-badge--success';
+            } else if (status === 'declined') {
+                app.offer_status_label = 'Declined';
+                app.offer_status_class = 'ss-badge--danger';
+            } else {
+                app.offer_status_label = 'No offer';
+                app.offer_status_class = 'ss-badge--neutral';
+            }
+
+            return app;
+        });
+    }  catch (e) {
+    gs.error('Offer Management widget failed (action=' + action + '): ' + e.message);
+		data.error = 'Could not complete "' + (action || 'load') + '": ' + e.message;
+	}
 })();
 ]]></script>
         <servicenow>false</servicenow>
@@ -106,14 +270,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-06 08:22:00</sys_created_on>
         <sys_id>ea74672887cd97903d6bcbf5cebb3564</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>14</sys_mod_count>
         <sys_name>Manage Offers</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_ea74672887cd97903d6bcbf5cebb3564</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-06 08:42:53</sys_updated_on>
+        <sys_updated_on>2026-12-06 09:29:21</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-card">
     <div class="ss-card__header">
@@ -137,7 +301,7 @@
 
       <div class="ss-table-wrap" ng-if="c.data.applications.length">
         <table class="ss-table ss-table--striped">
-          <caption>Accepted applications and their offers</caption>
+          <caption>Create and send internship offers to applicants with accepted applications</caption>
           <thead>
             <tr>
               <th>Applicant</th>
@@ -148,41 +312,77 @@
             </tr>
           </thead>
           <tbody>
+            
             <tr ng-repeat="app in c.data.applications track by app.application_id">
-              <td>{{ app.student_name || 'Unknown applicant' }}</td>
-              <td>{{ app.posting_title }}</td>
-              <td>
-                <span class="ss-badge" ng-class="app.offer_status_class">{{ app.offer_status_label }}</span>
-              </td>
-              <td class="ss-text--sm">
-                <div ng-if="app.can_create">
-                  <textarea class="ss-textarea"
-                            rows="2"
-                            ng-model="c.details[app.application_id]"
-                            placeholder="Offer terms or summary (optional)"></textarea>
-                </div>
-                <div ng-if="!app.can_create">{{ app.offer_details || 'No details provided' }}</div>
-              </td>
-              <td>
-                <div class="ss-row">
-                  <button type="button" class="ss-btn ss-btn--primary ss-btn--sm"
-                          ng-if="app.can_create"
-                          ng-disabled="c.busy[app.application_id]"
-                          ng-click="c.createOffer(app)">Create offer</button>
-                  <button type="button" class="ss-btn ss-btn--primary ss-btn--sm"
-                          ng-if="app.can_send"
-                          ng-disabled="c.busy[app.application_id]"
-                          ng-click="c.sendOffer(app)">Send offer</button>
-                  <span class="ss-muted" ng-if="!app.can_create && !app.can_send">No action</span>
-                </div>
-              </td>
-            </tr>
+                <td>{{ app.student_name || 'Unknown applicant' }}</td>
+                <td>{{ app.posting_title }}</td>
+                <td>
+                  <span class="ss-badge" ng-class="app.offer_status_class">{{ app.offer_status_label }}</span>
+                </td>
+                <td class="ss-text--sm">
+                  <span ng-if="app.can_create" class="ss-muted">&mdash;</span>
+                  <span ng-if="!app.can_create">{{ app.offer_details || 'No details provided' }}</span>
+                </td>
+                <td>
+                  <div class="ss-row">
+                    <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm"
+                            ng-if="app.can_create"
+                            ng-click="c.openCreateModal(app)">Create offer</button>
+
+                    <button type="button" class="ss-btn ss-btn--primary ss-btn--sm"
+                            ng-if="app.can_send"
+                            ng-disabled="c.busy[app.application_id]"
+                            ng-click="c.sendOffer(app)">Send offer</button>
+
+                    <span class="ss-muted" ng-if="!app.can_create && !app.can_send">No action</span>
+                  </div>
+                </td>
+              </tr>
+            
           </tbody>
         </table>
       </div>
     </div>
   </div>
+
+ <!-- Create offer modal -->
+<div class="ss-modal-backdrop" ng-if="c.showModal"
+     ng-click="$event.target === $event.currentTarget && c.closeModal()">
+  <form class="ss-modal" role="dialog" aria-modal="true" aria-labelledby="offerModalTitle"
+        ng-submit="c.confirmCreateOffer()">
+    <div class="ss-modal__header">
+      <h5 class="ss-modal__title" id="offerModalTitle">Create offer</h5>
+      <button type="button" class="ss-modal__close" ng-click="c.closeModal()" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="ss-modal__body">
+      <div class="ss-banner ss-banner--danger" ng-if="c.modalError" role="alert">
+        <div class="ss-banner__body">{{ c.modalError }}</div>
+      </div>
+
+      <p class="ss-small">
+        <strong>Applicant:</strong> {{ c.selectedApp.student_name }}<br>
+        <strong>Posting:</strong> {{ c.selectedApp.posting_title }}
+      </p>
+
+      <div class="form-group">
+        <label for="offerDetails">Offer details</label>
+        <textarea class="form-control" id="offerDetails" rows="4" maxlength="4000"
+                  ng-model="c.modalDetails"
+                  placeholder="Enter offer terms, salary, start date, etc."></textarea>
+      </div>
+    </div>
+
+    <div class="ss-modal__footer">
+      <button type="button" class="ss-btn ss-btn--secondary" ng-click="c.closeModal()">Cancel</button>
+      <button type="submit" class="ss-btn ss-btn--primary" ng-disabled="c.modalBusy">
+        {{ c.modalBusy ? 'Creating...' : 'Create offer' }}
+      </button>
+    </div>
+  </form>
 </div>
-]]></template>
+</div>]]></template>
     </sp_widget>
 </record_update>

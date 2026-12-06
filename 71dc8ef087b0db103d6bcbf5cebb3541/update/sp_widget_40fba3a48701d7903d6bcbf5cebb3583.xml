@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope) {
+    var c = this;
+    c.busy = false;
+    c.error = '';
+    c.details = '';
+    c.offerCreated = false;
+
+    c.createOffer = function() {
+        if (c.busy || !c.data.application_id) {
+            return;
+        }
+        c.busy = true;
+        c.error = '';
+
+        c.server.get({
+            action: 'create',
+            application_id: c.data.application_id,
+            details: c.details
+        }).then(function(response) {
+            c.busy = false;
+            var result = response && response.data ? response.data : {};
+            if (result.error) {
+                c.error = result.error;
+            } else {
+                c.offerCreated = true;
+                c.data.offer_id = result.offer_id;
+                c.data.message = result.message;
+                // Emit event for parent widget to refresh
+                $scope.$emit('offerCreated', { applicationId: c.data.application_id, offerId: result.offer_id });
+                // Close modal after short delay
+                setTimeout(function() {
+                    $('#createOfferModal').modal('hide');
+                }, 1500);
+            }
+        }, function() {
+            c.busy = false;
+            c.error = 'Failed to create offer';
+        });
+    };
+
+    // Reset when modal opens
+    $scope.$on('modalShown', function() {
+        c.error = '';
+        c.details = '';
+        c.offerCreated = false;
+    });
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>create_offer</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Create Offer Modal</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    var service = new InternshipOfferService();
+    var response = {
+        application_id: input && input.application_id ? input.application_id : '',
+        posting_title: input && input.posting_title ? input.posting_title : '',
+        student_name: input && input.student_name ? input.student_name : '',
+        error: '',
+        message: ''
+    };
+
+    var action = input && input.action ? input.action : '';
+
+    if (action === 'create') {
+        var created = service.create(input.application_id, { details: input.details });
+        if (!created.ok) {
+            response.error = created.message || created.code;
+        } else {
+            response.message = created.message;
+            response.offer_id = created.recordId;
+        }
+    }
+
+    data = response;
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 08:54:39</sys_created_on>
+        <sys_id>40fba3a48701d7903d6bcbf5cebb3583</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Create Offer Modal</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_40fba3a48701d7903d6bcbf5cebb3583</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 08:54:39</sys_updated_on>
+        <template><![CDATA[<div class="modal fade" id="createOfferModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create Offer for {{ c.data.posting_title }}</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger" ng-if="c.error" role="alert">{{ c.error }}</div>
+        <div class="alert alert-success" ng-if="c.offerCreated && c.data.message" role="status">{{ c.data.message }}</div>
+
+        <div class="form-group" ng-if="!c.offerCreated">
+          <label>Applicant: {{ c.data.student_name }}</label>
+        </div>
+        <div class="form-group" ng-if="!c.offerCreated">
+          <label>Posting: {{ c.data.posting_title }}</label>
+        </div>
+        <div class="form-group" ng-if="!c.offerCreated">
+          <label for="offerDetails">Offer Details</label>
+          <textarea class="form-control" id="offerDetails" rows="4"
+                    ng-model="c.details"
+                    placeholder="Enter offer terms, salary, start date, etc."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer" ng-if="!c.offerCreated">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary"
+                ng-disabled="c.busy"
+                ng-click="c.createOffer()">Create Offer</button>
+      </div>
+      <div class="modal-footer" ng-if="c.offerCreated">
+        <button type="button" class="btn btn-primary" data-dismiss="modal">Done</button>
+      </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

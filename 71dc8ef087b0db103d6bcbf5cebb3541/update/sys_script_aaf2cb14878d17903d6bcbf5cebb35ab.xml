@@ -35,21 +35,21 @@
 
     var existing = new GlideRecord('x_2311790_skills_0_internship_offer');
     existing.addQuery('u_application', applicationId);
+    existing.addQuery('sys_id', '!=', current.getUniqueValue());
     existing.setLimit(1);
     existing.query();
     if (existing.next()) {
         gs.addErrorMessage('An offer already exists for this application.');
         current.setAbortAction(true);
     }
-})(current, previous);
-]]></script>
+})(current, previous);]]></script>
         <sys_class_name>sys_script</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 11:17:07</sys_created_on>
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>aaf2cb14878d17903d6bcbf5cebb35ab</sys_id>
-        <sys_mod_count>1</sys_mod_count>
+        <sys_mod_count>2</sys_mod_count>
         <sys_name>Offer - Prevent Duplicate</sys_name>
         <sys_overrides/>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
@@ -57,7 +57,7 @@
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_aaf2cb14878d17903d6bcbf5cebb35ab</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 11:32:50</sys_updated_on>
+        <sys_updated_on>2026-12-06 09:38:28</sys_updated_on>
         <template/>
         <when>before</when>
     </sys_script>
