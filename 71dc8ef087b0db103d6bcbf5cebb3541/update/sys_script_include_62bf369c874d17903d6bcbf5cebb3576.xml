@@ -46,7 +46,7 @@ InternshipApplicationService.prototype = {
         application.initialize();
         application.setValue('student_id', studentId);
         application.setValue('internship_id', postingId);
-        application.setValue('status', 'pending_review');
+        application.setValue('status', 'pending');
         var applicationId = application.insert();
 
         if (!applicationId) {
@@ -149,11 +149,11 @@ InternshipApplicationService.prototype = {
         application.initialize();
         application.setValue('student_id', studentUserSysId);
         application.setValue('internship_id', postingSysId);
-        application.setValue('status', 'pending_review');
+        application.setValue('status', 'pending');
         var applicationId = application.insert();
 
         response.application_id = applicationId;
-        response.status = 'pending_review';
+        response.status = 'pending';
 
         var ownerId = this._getUserIdByLogin(posting.getValue('sys_created_by'));
         if (ownerId) {
@@ -186,7 +186,7 @@ InternshipApplicationService.prototype = {
                 posting_id: postingId,
                 title: posting.getValue('u_title'),
                 status: posting.getValue('u_status'),
-                pending_count: this._countApplications(postingId, 'pending_review')
+                pending_count: this._countApplications(postingId, 'pending')
             });
         }
 
@@ -311,7 +311,7 @@ InternshipApplicationService.prototype = {
             return response;
         }
 
-        if (gr.getValue('status') !== 'pending_review') {
+        if (gr.getValue('status') !== 'pending') {
             response.error = 'invalid_state';
             response.application_id = applicationId;
             response.status = gr.getValue('status');
@@ -491,13 +491,13 @@ InternshipApplicationService.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 11:02:39</sys_created_on>
         <sys_id>62bf369c874d17903d6bcbf5cebb3576</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name>InternshipApplicationService</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_62bf369c874d17903d6bcbf5cebb3576</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 11:02:39</sys_updated_on>
+        <sys_updated_on>2026-12-06 10:04:56</sys_updated_on>
     </sys_script_include>
 </record_update>
