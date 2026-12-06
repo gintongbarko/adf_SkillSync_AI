@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, spUtil) {
+    var c = this;
+    c.busy = {};
+    c.loading = false;
+
+    c.refresh = function() {
+        c.loading = true;
+        c.server.get({ action: 'refresh' }).then(function(response) {
+            if (response && response.data) {
+                c.data.offers = response.data.offers || [];
+                c.data.error = response.data.error || '';
+            }
+            c.loading = false;
+        }, function() {
+            c.loading = false;
+        });
+    };
+
+    c.respond = function(offer, decision) {
+        if (!offer || !offer.offer_id || c.busy[offer.offer_id]) {
+            return;
+        }
+
+        c.busy[offer.offer_id] = true;
+        c.data.error = '';
+        c.data.message = '';
+
+        c.server.get({ action: decision, offer_id: offer.offer_id }).then(function(response) {
+            c.busy[offer.offer_id] = false;
+            var result = response && response.data ? response.data : {};
+            if (result.error) {
+                c.data.error = result.error;
+            }
+            if (result.message) {
+                c.data.message = result.message;
+            }
+            c.refresh();
+        }, function() {
+            c.busy[offer.offer_id] = false;
+        });
+    };
+
+    if (c.data.user_id) {
+        var stop = spUtil.recordWatch(
+            $scope,
+            'x_2311790_skills_0_internship_offer',
+            'u_application.student_id=' + c.data.user_id,
+            function() {
+                c.refresh();
+            }
+        );
+
+        $scope.$on('$destroy', function() {
+            if (typeof stop === 'function') {
+                stop();
+            }
+        });
+    }
+}
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>manage_offers</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Manage Offers</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.applications = [];
+    data.error = '';
+    data.message = '';
+
+    try {
+        var service = new InternshipOfferService();
+        var result = service.getForManager(gs.getUserID());
+
+        if (!result || !result.ok) {
+            data.error = result && result.message
+                ? result.message
+                : 'Applications could not be loaded.';
+            return;
+        }
+
+        data.applications = result.applications || [];
+    } catch (e) {
+        gs.error('Manager offers widget failed: ' + e.message);
+        data.error = 'Applications could not be loaded.';
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 08:22:00</sys_created_on>
+        <sys_id>ea74672887cd97903d6bcbf5cebb3564</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Manage Offers</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_ea74672887cd97903d6bcbf5cebb3564</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 08:42:53</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-card">
+    <div class="ss-card__header">
+      Offer Management
+      <span class="ss-small" ng-if="c.loading">Refreshing...</span>
+    </div>
+
+    <div class="ss-card__body ss-stack">
+      <div class="ss-banner ss-banner--success" ng-if="c.data.message" role="status">
+        <div class="ss-banner__body">{{ c.data.message }}</div>
+      </div>
+
+      <div class="ss-banner ss-banner--danger" ng-if="c.data.error" role="alert">
+        <div class="ss-banner__body">{{ c.data.error }}</div>
+      </div>
+
+      <div class="ss-empty" ng-if="!c.data.error && !c.data.applications.length">
+        <div class="ss-empty__title">No accepted applications</div>
+        <div class="ss-empty__text">Accept an application first; offers can then be created and sent from here.</div>
+      </div>
+
+      <div class="ss-table-wrap" ng-if="c.data.applications.length">
+        <table class="ss-table ss-table--striped">
+          <caption>Accepted applications and their offers</caption>
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Posting</th>
+              <th>Offer</th>
+              <th>Details</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="app in c.data.applications track by app.application_id">
+              <td>{{ app.student_name || 'Unknown applicant' }}</td>
+              <td>{{ app.posting_title }}</td>
+              <td>
+                <span class="ss-badge" ng-class="app.offer_status_class">{{ app.offer_status_label }}</span>
+              </td>
+              <td class="ss-text--sm">
+                <div ng-if="app.can_create">
+                  <textarea class="ss-textarea"
+                            rows="2"
+                            ng-model="c.details[app.application_id]"
+                            placeholder="Offer terms or summary (optional)"></textarea>
+                </div>
+                <div ng-if="!app.can_create">{{ app.offer_details || 'No details provided' }}</div>
+              </td>
+              <td>
+                <div class="ss-row">
+                  <button type="button" class="ss-btn ss-btn--primary ss-btn--sm"
+                          ng-if="app.can_create"
+                          ng-disabled="c.busy[app.application_id]"
+                          ng-click="c.createOffer(app)">Create offer</button>
+                  <button type="button" class="ss-btn ss-btn--primary ss-btn--sm"
+                          ng-if="app.can_send"
+                          ng-disabled="c.busy[app.application_id]"
+                          ng-click="c.sendOffer(app)">Send offer</button>
+                  <span class="ss-muted" ng-if="!app.can_create && !app.can_send">No action</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>
