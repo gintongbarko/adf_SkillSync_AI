@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="124928308709d7903d6bcbf5cebb3571" label="Notification" max_length="40" name="x_2311790_skills_0_notification" type="collection">
+        <element label="Type" mandatory="true" name="u_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Application Decided" sequence="2" value="application_decided"/>
+                <element inactive_on_update="false" label="Application Submitted" sequence="1" value="application_submitted"/>
+                <element inactive_on_update="false" label="Offer Sent" sequence="3" value="offer_sent"/>
+                <element inactive_on_update="false" label="Offer Responded" sequence="4" value="offer_responded"/>
+            </choice>
+        </element>
+        <element label="Application" name="u_application" reference="x_2311790_skills_0_student_internship_application" type="reference"/>
+        <element label="Read" name="u_read" type="boolean"/>
+        <element label="User" mandatory="true" name="u_user" reference="sys_user" type="reference"/>
+        <element display="true" label="Message" max_length="1000" name="u_message" type="string"/>
+        <index name="index">
+            <element name="u_application"/>
+        </index>
+        <index name="index2">
+            <element name="u_user"/>
+        </index>
+    </element>
+</database>

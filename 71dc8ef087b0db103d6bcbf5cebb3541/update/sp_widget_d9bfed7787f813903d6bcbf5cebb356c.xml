@@ -1,45 +1,261 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[api.controller = function($location) {
+        <client_script><![CDATA[api.controller = function($scope, $location, spUtil) {
     var c = this;
     c.page = $location.search().id;
+
+    // ── Notification Bell ──
+    c.bell = { panelOpen: false, busy: false };
+
+    c.bellToggle = function() {
+        c.bell.panelOpen = !c.bell.panelOpen;
+        if (c.bell.panelOpen) {
+            c.bellRefresh();
+        }
+    };
+
+    c.bellClose = function() {
+        c.bell.panelOpen = false;
+    };
+
+    c.bellRefresh = function() {
+        if (c.bell.busy) {
+            return;
+        }
+        c.bell.busy = true;
+        c.server.get({ action: 'refresh' }).then(function(response) {
+            applyBell(response);
+            c.bell.busy = false;
+        }, function() {
+            c.bell.busy = false;
+        });
+    };
+
+    c.bellMarkRead = function(notification) {
+        if (!notification || notification.read || c.bell.busy) {
+            return;
+        }
+        c.bell.busy = true;
+        c.server.get({
+            action: 'mark_read',
+            notification_id: notification.notification_id
+        }).then(function(response) {
+            applyBell(response);
+            c.bell.busy = false;
+        }, function() {
+            c.bell.busy = false;
+        });
+    };
+
+    c.bellMarkAllRead = function() {
+        if (!c.data.bell.unread_count || c.bell.busy) {
+            return;
+        }
+        c.bell.busy = true;
+        c.server.get({ action: 'mark_all_read' }).then(function(response) {
+            applyBell(response);
+            c.bell.busy = false;
+        }, function() {
+            c.bell.busy = false;
+        });
+    };
+
+    function applyBell(response) {
+        if (!response || !response.data || !response.data.bell) {
+            return;
+        }
+        var b = response.data.bell;
+        c.data.bell.notifications = b.notifications || [];
+        c.data.bell.unread_count = b.unread_count || 0;
+        c.data.bell.error = b.error || '';
+        c.data.bell.message = b.message || '';
+    }
+
+    // Real-time updates via recordWatch
+    if (c.data.bell && c.data.bell.user_id) {
+        var stopWatch = spUtil.recordWatch(
+            $scope,
+            'x_2311790_skills_0_notification',
+            'u_user=' + c.data.bell.user_id,
+            function() {
+                c.bellRefresh();
+            }
+        );
+
+        $scope.$on('$destroy', function() {
+            if (typeof stopWatch === 'function') {
+                stopWatch();
+            }
+        });
+    }
 };]]></client_script>
         <controller_as>c</controller_as>
-        <css>.hdr { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 24px; }&#13;
-.hdr__inner {&#13;
-  display: flex; align-items: center; justify-content: space-between;&#13;
-  flex-wrap: wrap; gap: 12px;&#13;
-  max-width: 1200px; min-height: 64px; margin: 0 auto;&#13;
-}&#13;
-&#13;
-.hdr .hdr__logo {&#13;
-  display: flex; align-items: center; gap: 12px;&#13;
-  font-size: 18px; font-weight: 700; color: #0f172a; text-decoration: none;&#13;
-}&#13;
-&#13;
-.hdr__icon {&#13;
-  display: flex; align-items: center; justify-content: center;&#13;
-  width: 36px; height: 36px; border-radius: 8px;&#13;
-  background: #eff6ff; color: #2563eb;&#13;
-}&#13;
-&#13;
-.hdr__nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }&#13;
-&#13;
-.hdr .hdr__nav .hdr__link {&#13;
-  padding: 8px 12px; border-radius: 6px;&#13;
-  font-size: 14px; font-weight: 500; color: #334155; text-decoration: none;&#13;
-}&#13;
-&#13;
-.hdr .hdr__nav .hdr__link:hover { background: #f1f5f9; color: #0f172a; }&#13;
-.hdr .hdr__nav .hdr__link.is-active { background: #eff6ff; color: #2563eb; }&#13;
-&#13;
-.hdr .hdr__nav .hdr__cta {&#13;
-  padding: 8px 16px; border-radius: 6px;&#13;
-  font-size: 14px; font-weight: 600; background: #2563eb; color: #fff; text-decoration: none;&#13;
-}&#13;
-&#13;
-.hdr .hdr__nav .hdr__cta:hover { background: #1d4ed8; color: #fff; }</css>
+        <css>.hdr { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 24px; }
+.hdr__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  max-width: 1200px; min-height: 64px; margin: 0 auto;
+}
+
+.hdr .hdr__logo {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 18px; font-weight: 700; color: #0f172a; text-decoration: none;
+}
+
+.hdr__icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 8px;
+  background: #eff6ff; color: #2563eb;
+}
+
+.hdr__nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.hdr .hdr__nav .hdr__link {
+  padding: 8px 12px; border-radius: 6px;
+  font-size: 14px; font-weight: 500; color: #334155; text-decoration: none;
+}
+
+.hdr .hdr__nav .hdr__link:hover { background: #f1f5f9; color: #0f172a; }
+.hdr .hdr__nav .hdr__link.is-active { background: #eff6ff; color: #2563eb; }
+
+.hdr .hdr__nav .hdr__cta {
+  padding: 8px 16px; border-radius: 6px;
+  font-size: 14px; font-weight: 600; background: #2563eb; color: #fff; text-decoration: none;
+}
+
+.hdr .hdr__nav .hdr__cta:hover { background: #1d4ed8; color: #fff; }
+
+/* ── Notification Bell ── */
+.hdr__bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: 4px;
+}
+
+.hdr__bell-btn {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  border: none; border-radius: 6px;
+  background: transparent; color: #334155;
+  cursor: pointer; transition: background 0.15s;
+}
+.hdr__bell-btn:hover { background: #f1f5f9; color: #0f172a; }
+.hdr__bell-btn:focus { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+.hdr__bell-badge {
+  position: absolute; top: 2px; right: 2px;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: #ef4444; color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 16px;
+  text-align: center; pointer-events: none;
+}
+
+/* Panel (dropdown overlay) */
+.hdr__bell-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 380px;
+  max-height: 480px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12), 0 4px 10px rgba(0,0,0,0.06);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hdr__bell-panel-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hdr__bell-panel-title {
+  font-size: 15px; font-weight: 600; color: #0f172a;
+  flex: 1;
+}
+
+.hdr__bell-panel-close {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border: none; border-radius: 6px;
+  background: transparent; color: #64748b; cursor: pointer;
+  font-size: 14px;
+}
+.hdr__bell-panel-close:hover { background: #f1f5f9; color: #0f172a; }
+
+.hdr__bell-panel-body {
+  overflow-y: auto;
+  padding: 8px 0;
+  flex: 1;
+}
+
+.hdr__bell-actions {
+  padding: 4px 16px 8px;
+}
+.hdr__bell-mark-all-btn {
+  display: inline-flex; align-items: center;
+  padding: 5px 12px; border: 1px solid #c4b5fd; border-radius: 6px;
+  background: #ede9fe; color: #6d28d9;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.hdr__bell-mark-all-btn:hover:not(:disabled) { background: #ddd6fe; border-color: #a78bfa; }
+.hdr__bell-mark-all-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Empty state */
+.hdr__bell-empty {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 32px 16px; color: #94a3b8; text-align: center;
+}
+.hdr__bell-empty svg { margin-bottom: 8px; }
+.hdr__bell-empty-title { font-size: 14px; font-weight: 600; color: #64748b; }
+.hdr__bell-empty-text { font-size: 13px; margin-top: 2px; }
+
+/* Notification items (card-style list) */
+.hdr__bell-item {
+  padding: 10px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.1s;
+}
+.hdr__bell-item:last-child { border-bottom: none; }
+.hdr__bell-item--unread { background: #eff6ff; }
+.hdr__bell-item:hover { background: #f8fafc; }
+
+.hdr__bell-item-top {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 4px;
+}
+
+.hdr__bell-item-time { font-size: 11px; color: #94a3b8; margin-left: auto; }
+
+.hdr__bell-item-msg { font-size: 13px; color: #334155; line-height: 1.4; }
+
+.hdr__bell-item-action { margin-top: 6px; }
+
+/* Mark read button */
+.hdr__bell-mark-btn {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border: 1px solid #bae6fd; border-radius: 5px;
+  background: #e0f2fe; color: #0369a1;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.hdr__bell-mark-btn:hover:not(:disabled) { background: #bae6fd; border-color: #7dd3fc; }
+.hdr__bell-mark-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hdr__bell-item-read { font-size: 11px; color: #22c55e; font-weight: 500; }
+
+/* Notification type badge colors */
+.hdr__bell-item .ss-badge--info { background: #dbeafe; color: #1d4ed8; }
+.hdr__bell-item .ss-badge--success { background: #dcfce7; color: #15803d; }
+.hdr__bell-item .ss-badge--warning { background: #fef3c7; color: #b45309; }
+.hdr__bell-item .ss-badge--danger { background: #fee2e2; color: #b91c1c; }</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description/>
@@ -76,20 +292,62 @@
       }
       data.userInitials = initials;
   }
-})();]]></script>
+
+  // 4. Notification Bell (inline)
+  data.bell = {
+      user_id: gs.getUserID(),
+      notifications: [],
+      unread_count: 0,
+      error: '',
+      message: ''
+  };
+
+  try {
+      var service = new InternshipNotificationService();
+      var action = input && input.action ? input.action : '';
+
+      if (action === 'mark_read' && input.notification_id) {
+          var read = service.markRead(input.notification_id);
+          if (!read.ok) {
+              data.bell.error = read.message || read.code;
+          } else {
+              data.bell.message = read.message;
+          }
+      } else if (action === 'mark_all_read') {
+          var all = service.markAllRead();
+          if (!all.ok) {
+              data.bell.error = all.message || all.code;
+          } else {
+              data.bell.message = all.message;
+          }
+      }
+
+      var list = service.getForCurrentUser(input && input.limit ? input.limit : 30);
+      if (!list.ok) {
+          data.bell.error = data.bell.error || list.message || list.code;
+      } else {
+          data.bell.notifications = list.notifications;
+          data.bell.unread_count = list.unread_count;
+      }
+  } catch (e) {
+      gs.error('[SkillSync Header] Notification bell error: ' + e.message);
+      data.bell.error = 'Failed to load notifications.';
+  }
+})();
+]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-03 15:56:02</sys_created_on>
         <sys_id>d9bfed7787f813903d6bcbf5cebb356c</sys_id>
-        <sys_mod_count>16</sys_mod_count>
+        <sys_mod_count>17</sys_mod_count>
         <sys_name>SkillSync Header</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_d9bfed7787f813903d6bcbf5cebb356c</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-06 09:45:25</sys_updated_on>
+        <sys_updated_on>2026-12-06 13:47:13</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <header class="hdr">
     <div class="hdr__inner">
@@ -146,9 +404,87 @@
 
           <a class="hdr__cta" href="/skillsync?id=internship_posting_upload">Post Internship</a>
         </div>
+
+        <!-- NOTIFICATION BELL (inline) -->
+        <div class="hdr__bell">
+          <button type="button"
+                  class="hdr__bell-btn"
+                  ng-click="c.bellToggle()"
+                  aria-label="Notifications"
+                  aria-expanded="{{c.bell.panelOpen}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="hdr__bell-badge" ng-if="data.bell.unread_count > 0">{{data.bell.unread_count}}</span>
+          </button>
+
+          <div class="hdr__bell-panel" ng-if="c.bell.panelOpen">
+            <div class="hdr__bell-panel-header">
+              <span class="hdr__bell-panel-title">Notifications</span>
+              <span class="ss-badge ss-badge--info" ng-if="data.bell.unread_count > 0">{{data.bell.unread_count}} unread</span>
+              <span class="ss-spinner ss-spinner--sm" ng-if="c.bell.busy" aria-hidden="true"></span>
+              <button type="button"
+                      class="hdr__bell-panel-close"
+                      ng-click="c.bellClose()"
+                      aria-label="Close notifications">&#x2715;</button>
+            </div>
+
+            <div class="hdr__bell-panel-body">
+              <div class="ss-banner ss-banner--danger" ng-if="data.bell.error">
+                <div class="ss-banner__body">{{data.bell.error}}</div>
+              </div>
+              <div class="ss-banner ss-banner--success" ng-if="data.bell.message">
+                <div class="ss-banner__body">{{data.bell.message}}</div>
+              </div>
+
+              <div class="hdr__bell-actions" ng-if="data.bell.unread_count > 0">
+                <button type="button"
+                        class="hdr__bell-mark-all-btn"
+                        ng-click="c.bellMarkAllRead()"
+                        ng-disabled="c.bell.busy">Mark all read</button>
+              </div>
+
+              <div class="hdr__bell-empty" ng-if="!data.bell.notifications.length">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <div class="hdr__bell-empty-title">No notifications</div>
+                <div class="hdr__bell-empty-text">You are all caught up.</div>
+              </div>
+
+              <div class="hdr__bell-list" ng-if="data.bell.notifications.length">
+                <div class="hdr__bell-item"
+                     ng-repeat="notification in data.bell.notifications track by notification.notification_id"
+                     ng-class="{'hdr__bell-item--unread': !notification.read}">
+                  <div class="hdr__bell-item-top">
+                    <span class="ss-badge" ng-class="notification.badge_class">{{notification.type_label}}</span>
+                    <span class="hdr__bell-item-time">{{notification.created_on}}</span>
+                  </div>
+                  <div class="hdr__bell-item-msg" ng-class="{'ss-muted': notification.read}">{{notification.message}}</div>
+                  <div class="hdr__bell-item-action">
+                    <button type="button"
+                            class="hdr__bell-mark-btn"
+                            ng-if="!notification.read"
+                            ng-click="c.bellMarkRead(notification)"
+                            ng-disabled="c.bell.busy">Mark read</button>
+                    <span class="hdr__bell-item-read" ng-if="notification.read">&#x2713; Read</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </nav>
     </div>
   </header>
-</div>]]></template>
+</div>
+]]></template>
     </sp_widget>
 </record_update>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
-    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="a64b070787fcdb503d6bcbf5cebb353c" label="Student Internship Application " max_length="40" name="x_2311790_skills_0_student_internship_application" type="collection">
+    <element db_object_id="a64b070787fcdb503d6bcbf5cebb353c" label="Student Internship Application" max_length="40" name="x_2311790_skills_0_student_internship_application" type="collection">
         <element label="Student ID" max_length="32" name="student_id" reference="sys_user" type="reference"/>
         <element choice="3" label="Status" max_length="40" name="status" type="choice">
             <choice>
@@ -9,6 +9,7 @@
             </choice>
         </element>
         <element label="Internship ID" max_length="32" name="internship_id" reference="x_2311790_skills_0_internship_posting" type="reference"/>
+        <element display="true" label="Title" max_length="200" name="u_title" type="string"/>
         <element label="Decided at" max_length="255" name="decided_at" type="glide_date_time"/>
         <index name="index">
             <element name="internship_id"/>

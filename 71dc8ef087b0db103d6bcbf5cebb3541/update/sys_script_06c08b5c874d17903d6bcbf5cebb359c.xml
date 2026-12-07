@@ -58,13 +58,26 @@
         return;
     }
 
+    // Fire email event
     gs.eventQueue(
         'x_2311790_skills_0.application.submitted',
         current,
         manager.getUniqueValue(), // parm1: recipient sys_id
         ''
     );
-    gs.info('[SkillSync Submitted Event] Queued event for manager: ' + creator + ' (' + manager.getUniqueValue() + ')');
+
+    // Create in-app notification for the posting owner
+    var studentName = current.student_id.getDisplayValue() || 'A student';
+    var postingTitle = posting.getValue('u_title') || 'an internship';
+    var svc = new InternshipNotificationService();
+    svc.notify(
+        manager.getUniqueValue(),
+        'application_submitted',
+        studentName + ' applied to ' + postingTitle + '.',
+        current.getUniqueValue()
+    );
+
+    gs.info('[SkillSync Submitted Event] Queued event and in-app notification for manager: ' + creator + ' (' + manager.getUniqueValue() + ')');
 })(current, previous);
 ]]></script>
         <sys_class_name>sys_script</sys_class_name>

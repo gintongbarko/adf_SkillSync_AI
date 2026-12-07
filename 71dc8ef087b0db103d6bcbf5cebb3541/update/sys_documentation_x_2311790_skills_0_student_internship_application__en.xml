@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update>
-    <sys_documentation element="" label="Student Internship Application " language="en" table="x_2311790_skills_0_student_internship_application">
+    <sys_documentation element="" label="Student Internship Application" language="en" table="x_2311790_skills_0_student_internship_application">
         <sys_documentation action="INSERT_OR_UPDATE">
             <element/>
             <help/>
             <hint/>
-            <label>Student Internship Application </label>
+            <label>Student Internship Application</label>
             <language>en</language>
             <name>x_2311790_skills_0_student_internship_application</name>
-            <plural>Student Internship Application s</plural>
+            <plural>Student Internship Applications</plural>
             <sys_class_name>sys_documentation</sys_class_name>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-12-01 14:40:29</sys_created_on>

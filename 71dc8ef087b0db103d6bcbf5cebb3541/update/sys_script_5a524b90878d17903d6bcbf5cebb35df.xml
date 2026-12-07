@@ -35,7 +35,21 @@
     }
 
     if (status === 'accepted' || status === 'rejected') {
+        // Fire email event
         gs.eventQueue('x_2311790_skills_0.application.decided', current, status, '');
+
+        // Create in-app notification for the student
+        var studentId = current.getValue('student_id');
+        if (studentId) {
+            var postingTitle = current.internship_id.getDisplayValue() || 'your internship';
+            var svc = new InternshipNotificationService();
+            svc.notify(
+                studentId,
+                'application_decided',
+                'Your application for ' + postingTitle + ' has been ' + status + '.',
+                current.getUniqueValue()
+            );
+        }
     }
 })(current, previous);
 ]]></script>

@@ -30,7 +30,7 @@
         <script><![CDATA[(function executeRule(current, previous) {
     var status = current.getValue('status');
 
-    if (status !== 'approved' && status !== 'rejected') {
+    if (status !== 'accepted' && status !== 'rejected') {
         return;
     }
 

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function() {
+  var c = this;
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>org_internship_view</id>
+        <internal>false</internal>
+        <link><![CDATA[function() {
+}
+]]></link>
+        <name>Org Internship View</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.posting = null;
+    data.error = '';
+    
+    var postingId = $sp.getParameter('posting_id') || '';
+    if (!postingId) {
+        data.error = 'No internship posting specified.';
+        return;
+    }
+    
+    try {
+        var gr = new GlideRecord('x_2311790_skills_0_internship_posting');
+        if (gr.get(postingId)) {
+            data.posting = {
+                sys_id: gr.getUniqueValue(),
+                title: gr.getValue('u_title') || '',
+                short_description: gr.getValue('u_short_description') || '',
+                description: gr.getValue('u_description') || '',
+                required_skills: gr.getValue('u_required_skills') || '',
+                work_setup: gr.getValue('u_work_setup') || '',
+                allowance: gr.getValue('u_allowance') || '',
+                status: gr.getValue('u_status') || '',
+                created_by: gr.getDisplayValue('sys_created_by') || '',
+                created_on: gr.getDisplayValue('sys_created_on') || ''
+            };
+        } else {
+            data.error = 'Internship posting not found.';
+        }
+    } catch (e) {
+        data.error = 'Could not load internship details.';
+        gs.error('[Org Internship View] ' + e.message);
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 14:41:42</sys_created_on>
+        <sys_id>70358bf32d0a41559621c8f1d702a618</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Org Internship View</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_70358bf32d0a41559621c8f1d702a618</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 14:41:42</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-page ss-page--md ss-stack">
+
+    <div>
+      <a href="javascript:history.back()" class="ss-small">&larr; Back</a>
+    </div>
+
+    <div class="ss-banner ss-banner--danger" role="alert" ng-if="c.data.error">
+      <div class="ss-banner__body">{{ c.data.error }}</div>
+    </div>
+
+    <div class="ss-card" ng-if="!c.data.error && c.data.posting">
+      <div class="ss-card__body ss-stack">
+
+        <h2 class="ss-h2">{{ c.data.posting.title }}</h2>
+
+        <div class="ss-flex ss-flex-wrap ss-gap-2">
+          <span class="ss-badge" ng-if="c.data.posting.status">{{ c.data.posting.status }}</span>
+          <span class="ss-badge" ng-if="c.data.posting.work_setup">{{ c.data.posting.work_setup }}</span>
+          <span class="ss-badge" ng-if="c.data.posting.allowance">{{ c.data.posting.allowance }}</span>
+        </div>
+
+        <p ng-if="c.data.posting.short_description">{{ c.data.posting.short_description }}</p>
+
+        <div ng-if="c.data.posting.description">
+          <h4 class="ss-h4">Description</h4>
+          <p>{{ c.data.posting.description }}</p>
+        </div>
+
+        <div ng-if="c.data.posting.required_skills">
+          <h4 class="ss-h4">Required Skills</h4>
+          <p>{{ c.data.posting.required_skills }}</p>
+        </div>
+
+        <div class="ss-small ss-muted">
+          <span ng-if="c.data.posting.created_by">Posted by {{ c.data.posting.created_by }}</span>
+          <span ng-if="c.data.posting.created_on"> &middot; {{ c.data.posting.created_on }}</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

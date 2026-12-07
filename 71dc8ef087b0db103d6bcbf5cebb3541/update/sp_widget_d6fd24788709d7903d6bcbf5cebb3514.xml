@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller=function($scope, spUtil) {
+    var c = this;
+    c.panelOpen = false;
+    c.busy = false;
+
+    c.toggle = function() {
+        c.panelOpen = !c.panelOpen;
+        if (c.panelOpen) {
+            c.refresh();
+        }
+    };
+
+    c.close = function() {
+        c.panelOpen = false;
+    };
+
+    c.refresh = function() {
+        if (c.busy) {
+            return;
+        }
+        c.busy = true;
+        c.server.get({ action: 'refresh' }).then(function(response) {
+            apply(response);
+            c.busy = false;
+        }, function() {
+            c.busy = false;
+        });
+    };
+
+    c.markRead = function(notification) {
+        if (!notification || notification.read || c.busy) {
+            return;
+        }
+        c.busy = true;
+        c.server.get({
+            action: 'mark_read',
+            notification_id: notification.notification_id
+        }).then(function(response) {
+            apply(response);
+            c.busy = false;
+        }, function() {
+            c.busy = false;
+        });
+    };
+
+    c.markAllRead = function() {
+        if (!c.data.unread_count || c.busy) {
+            return;
+        }
+        c.busy = true;
+        c.server.get({ action: 'mark_all_read' }).then(function(response) {
+            apply(response);
+            c.busy = false;
+        }, function() {
+            c.busy = false;
+        });
+    };
+
+    function apply(response) {
+        if (!response || !response.data) {
+            return;
+        }
+        c.data.notifications = response.data.notifications || [];
+        c.data.unread_count = response.data.unread_count || 0;
+        c.data.error = response.data.error || '';
+        c.data.message = response.data.message || '';
+    }
+
+    if (c.data.user_id) {
+        var stop = spUtil.recordWatch(
+            $scope,
+            'x_2311790_skills_0_notification',
+            'u_user=' + c.data.user_id,
+            function() {
+                c.refresh();
+            }
+        );
+
+        $scope.$on('$destroy', function() {
+            if (typeof stop === 'function') {
+                stop();
+            }
+        });
+    }
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>notification_bell</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Notification Bell</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    var response = {
+        user_id: gs.getUserID(),
+        notifications: [],
+        unread_count: 0,
+        error: '',
+        message: ''
+    };
+
+    try {
+        var service = new InternshipNotificationService();
+        var action = input && input.action ? input.action : '';
+
+        if (action === 'mark_read' && input.notification_id) {
+            var read = service.markRead(input.notification_id);
+            if (!read.ok) {
+                response.error = read.message || read.code;
+            } else {
+                response.message = read.message;
+            }
+        } else if (action === 'mark_all_read') {
+            var all = service.markAllRead();
+            if (!all.ok) {
+                response.error = all.message || all.code;
+            } else {
+                response.message = all.message;
+            }
+        }
+
+        var list = service.getForCurrentUser(input && input.limit ? input.limit : 30);
+        if (!list.ok) {
+            response.error = response.error || list.message || list.code;
+        } else {
+            response.notifications = list.notifications;
+            response.unread_count = list.unread_count;
+        }
+    } catch (e) {
+        gs.error('[Notification Bell] Server script error: ' + e.message);
+        response.error = 'Failed to load notifications.';
+    }
+
+    data = response;
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-06 13:43:34</sys_created_on>
+        <sys_id>d6fd24788709d7903d6bcbf5cebb3514</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Notification Bell</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_d6fd24788709d7903d6bcbf5cebb3514</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-06 13:43:34</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-row">
+    <button type="button"
+            class="ss-btn ss-btn--ghost"
+            ng-click="c.toggle()"
+            aria-label="Notifications"
+            aria-expanded="{{c.panelOpen}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+      </svg>
+      <span class="ss-badge ss-badge--danger" ng-if="c.data.unread_count > 0">{{c.data.unread_count}}</span>
+    </button>
+  </div>
+
+  <div class="ss-card" ng-if="c.panelOpen">
+    <div class="ss-card__header ss-row">
+      <span>Notifications</span>
+      <span class="ss-badge ss-badge--info" ng-if="c.data.unread_count > 0">{{c.data.unread_count}} unread</span>
+      <span class="ss-spinner ss-spinner--sm" ng-if="c.busy" aria-hidden="true"></span>
+      <button type="button"
+              class="ss-btn ss-btn--ghost ss-btn--sm"
+              ng-click="c.close()"
+              aria-label="Close notifications">Close</button>
+    </div>
+    <div class="ss-card__body ss-stack">
+      <div class="ss-banner ss-banner--danger" ng-if="c.data.error">
+        <div class="ss-banner__body">{{c.data.error}}</div>
+      </div>
+      <div class="ss-banner ss-banner--success" ng-if="c.data.message">
+        <div class="ss-banner__body">{{c.data.message}}</div>
+      </div>
+
+      <div class="ss-row" ng-if="c.data.unread_count > 0">
+        <button type="button"
+                class="ss-btn ss-btn--secondary ss-btn--sm"
+                ng-click="c.markAllRead()"
+                ng-disabled="c.busy">Mark all read</button>
+      </div>
+
+      <div class="ss-empty" ng-if="!c.data.notifications.length">
+        <div class="ss-empty__icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round"
+               stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </div>
+        <div class="ss-empty__title">No notifications</div>
+        <div class="ss-empty__text">You are all caught up.</div>
+      </div>
+
+      <div class="ss-table-wrap" ng-if="c.data.notifications.length">
+        <table class="ss-table ss-table--compact">
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Message</th>
+              <th scope="col">Received</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="notification in c.data.notifications track by notification.notification_id">
+              <td>
+                <span class="ss-badge" ng-class="notification.badge_class">{{notification.type_label}}</span>
+              </td>
+              <td>
+                <div class="ss-text--sm" ng-class="{'ss-muted': notification.read}">{{notification.message}}</div>
+                <div class="ss-small" ng-if="notification.application_id">Linked to an application</div>
+              </td>
+              <td class="ss-small">{{notification.created_on}}</td>
+              <td>
+                <button type="button"
+                        class="ss-btn ss-btn--ghost ss-btn--sm"
+                        ng-if="!notification.read"
+                        ng-click="c.markRead(notification)"
+                        ng-disabled="c.busy">Mark read</button>
+                <span class="ss-small ss-muted" ng-if="notification.read">Read</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

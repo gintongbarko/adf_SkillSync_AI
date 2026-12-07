@@ -109,7 +109,7 @@
           <p class="ss-small ss-mt-2" ng-if="job.short_description">{{ job.short_description }}</p>
 
     		<div style="display:flex; justify-content:flex-end; margin-top:12px;">
-  <a ng-href="?id=internship_list&sys_id={{ job.sys_id }}&posting_id={{ job.sys_id }}"
+  <a ng-href="?id=internship_view&posting_id={{ job.sys_id }}"
      style="display:inline-block; padding:8px 14px; border-radius:6px; background:#2563eb; color:#fff; font-weight:600; text-decoration:none;">
     View Internship &rarr;
   </a>
