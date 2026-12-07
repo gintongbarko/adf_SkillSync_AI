@@ -23,15 +23,15 @@
             <label>Draft</label>
             <language>en</language>
             <name>x_2311790_skills_0_internship_offer</name>
-            <sequence>100</sequence>
+            <sequence>0</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-12-05 10:35:42</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_mod_count>2</sys_mod_count>
+            <sys_mod_count>3</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-05 10:35:53</sys_updated_on>
+            <sys_updated_on>2026-12-07 14:01:01</sys_updated_on>
             <value>draft</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -42,15 +42,15 @@
             <label>Sent</label>
             <language>en</language>
             <name>x_2311790_skills_0_internship_offer</name>
-            <sequence>200</sequence>
+            <sequence>1</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-12-05 10:36:18</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_mod_count>2</sys_mod_count>
+            <sys_mod_count>3</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-05 10:36:24</sys_updated_on>
+            <sys_updated_on>2026-12-07 14:01:01</sys_updated_on>
             <value>sent</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -61,15 +61,15 @@
             <label>Accepted</label>
             <language>en</language>
             <name>x_2311790_skills_0_internship_offer</name>
-            <sequence>300</sequence>
+            <sequence>2</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-12-05 10:36:29</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_mod_count>2</sys_mod_count>
+            <sys_mod_count>3</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-05 10:36:35</sys_updated_on>
+            <sys_updated_on>2026-12-07 14:01:01</sys_updated_on>
             <value>accepted</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -80,16 +80,54 @@
             <label>Declined</label>
             <language>en</language>
             <name>x_2311790_skills_0_internship_offer</name>
-            <sequence>400</sequence>
+            <sequence>3</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-12-05 10:36:38</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_mod_count>2</sys_mod_count>
+            <sys_mod_count>3</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-12-05 10:36:47</sys_updated_on>
+            <sys_updated_on>2026-12-07 14:01:01</sys_updated_on>
             <value>declined</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>u_status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Active</label>
+            <language>en</language>
+            <name>x_2311790_skills_0_internship_offer</name>
+            <sequence>4</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-07 14:01:01</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-07 14:01:01</sys_updated_on>
+            <value>active</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>u_status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Ended</label>
+            <language>en</language>
+            <name>x_2311790_skills_0_internship_offer</name>
+            <sequence>5</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-07 14:01:01</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-07 14:01:01</sys_updated_on>
+            <value>ended</value>
         </sys_choice>
     </sys_choice>
 </record_update>

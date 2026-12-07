@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.InternshipOfferLifecycleService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>InternshipOfferLifecycleService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var InternshipOfferLifecycleService = Class.create();
+InternshipOfferLifecycleService.prototype = {
+    APPLICATION_TABLE: 'x_2311790_skills_0_student_internship_application',
+    OFFER_TABLE: 'x_2311790_skills_0_internship_offer',
+
+    APP_OPEN: 'pending',
+    APP_OPEN_ALT: 'applied',
+    APP_ACCEPTED: 'accepted',
+    APP_CLOSED: 'closed',
+
+    OFFER_DRAFT: 'draft',
+    OFFER_SENT: 'sent',
+    OFFER_ACCEPTED: 'accepted',
+    OFFER_REJECTED: 'declined',
+    OFFER_REJECTED_ALT: 'rejected',
+    OFFER_ACTIVE: 'active',
+    OFFER_ENDED: 'ended',
+    OFFER_CLAIM_FIELD: 'u_student_accepted',
+
+    initialize: function() {},
+
+    beforeInsert: function(current) {
+        var appCheck = this._applicationCheck(current);
+        if (!appCheck.ok) {
+            return this._abort(current, appCheck.message);
+        }
+
+        if (appCheck.application.getValue('status') !== this.APP_ACCEPTED) {
+            return this._abort(current, 'Offers can only be created for accepted applications.');
+        }
+
+        var dateError = this._dateError(current);
+        if (dateError) {
+            return this._abort(current, dateError);
+        }
+
+        var status = current.getValue('u_status');
+        if (status && status !== this.OFFER_DRAFT && status !== this.OFFER_SENT) {
+            return this._abort(current, 'A new offer can only be created as draft or sent.');
+        }
+
+        if (!status) {
+            current.setValue('u_status', this.OFFER_SENT);
+        }
+
+        if (current.getValue('u_status') === this.OFFER_SENT && !current.getValue('u_sent_at')) {
+            current.setValue('u_sent_at', gs.nowDateTime());
+        }
+
+        return true;
+    },
+
+    beforeUpdate: function(current, previous) {
+        var appCheck = this._applicationCheck(current);
+        if (!appCheck.ok) {
+            return this._abort(current, appCheck.message);
+        }
+
+        var dateError = this._dateError(current);
+        if (dateError) {
+            return this._abort(current, dateError);
+        }
+
+        var from = previous.getValue('u_status');
+        var to = current.getValue('u_status');
+
+        if (from === to) {
+            return true;
+        }
+
+        if (!this._isValidTransition(from, to)) {
+            return this._abort(current, 'Offer status cannot change from "' + from + '" to "' + to + '".');
+        }
+
+        if (to === this.OFFER_SENT) {
+            return this._send(current);
+        }
+        if (to === this.OFFER_ACCEPTED) {
+            return this._accept(current, appCheck.application);
+        }
+        if (this._isRejected(to)) {
+            return this._reject(current);
+        }
+        if (to === this.OFFER_ACTIVE) {
+            return this._activate(current);
+        }
+        if (to === this.OFFER_ENDED) {
+            return this._end(current);
+        }
+
+        return this._abort(current, 'Unsupported offer status transition.');
+    },
+
+    checkAcceptance: function(offer) {
+        var appCheck = this._applicationCheck(offer);
+        if (!appCheck.ok) {
+            return { ok: false, message: appCheck.message, application: null, studentId: '' };
+        }
+
+        if (!offer.getValue('u_start_date') || !offer.getValue('u_end_date')) {
+            return {
+                ok: false,
+                message: 'Both start date and end date are required before accepting an offer.',
+                application: null,
+                studentId: ''
+            };
+        }
+
+        var dateError = this._dateError(offer);
+        if (dateError) {
+            return { ok: false, message: dateError, application: null, studentId: '' };
+        }
+
+        var studentId = appCheck.application.getValue('student_id');
+        if (!studentId) {
+            return {
+                ok: false,
+                message: 'The linked application has no student.',
+                application: null,
+                studentId: ''
+            };
+        }
+
+        var conflict = this.findConflictingOffer(studentId, offer.getUniqueValue());
+        if (conflict) {
+            return {
+                ok: false,
+                message: 'This student already has an accepted or active offer.',
+                application: null,
+                studentId: ''
+            };
+        }
+
+        return { ok: true, message: '', application: appCheck.application, studentId: studentId };
+    },
+
+    findConflictingOffer: function(studentId, offerId) {
+        var applicationIds = this._applicationIdsForStudent(studentId);
+        if (applicationIds.length) {
+            var byStatus = new GlideRecord(this.OFFER_TABLE);
+            byStatus.addQuery('u_application', 'IN', applicationIds.join(','));
+            byStatus.addQuery('u_status', 'IN', this.OFFER_ACCEPTED + ',' + this.OFFER_ACTIVE);
+            if (offerId) {
+                byStatus.addQuery('sys_id', '!=', offerId);
+            }
+            byStatus.setLimit(1);
+            byStatus.query();
+            if (byStatus.next()) {
+                return byStatus;
+            }
+        }
+
+        if (this._hasClaimField()) {
+            var byClaim = new GlideRecord(this.OFFER_TABLE);
+            byClaim.addQuery(this.OFFER_CLAIM_FIELD, studentId);
+            if (offerId) {
+                byClaim.addQuery('sys_id', '!=', offerId);
+            }
+            byClaim.setLimit(1);
+            byClaim.query();
+            if (byClaim.next()) {
+                return byClaim;
+            }
+        }
+
+        return null;
+    },
+
+    progressLifecycle: function() {
+        var today = gs.nowDate();
+        var activated = 0;
+        var ended = 0;
+
+        var toActivate = new GlideRecord(this.OFFER_TABLE);
+        toActivate.addQuery('u_status', this.OFFER_ACCEPTED);
+        toActivate.addQuery('u_start_date', '<=', today);
+        toActivate.query();
+        while (toActivate.next()) {
+            toActivate.setValue('u_status', this.OFFER_ACTIVE);
+            if (toActivate.update()) {
+                activated++;
+            }
+        }
+
+        var toEnd = new GlideRecord(this.OFFER_TABLE);
+        toEnd.addQuery('u_status', this.OFFER_ACTIVE);
+        toEnd.addQuery('u_end_date', '<', today);
+        toEnd.query();
+        while (toEnd.next()) {
+            toEnd.setValue('u_status', this.OFFER_ENDED);
+            if (this._hasClaimField()) {
+                toEnd.setValue(this.OFFER_CLAIM_FIELD, '');
+            }
+            if (toEnd.update()) {
+                ended++;
+            }
+        }
+
+        return { activated: activated, ended: ended };
+    },
+
+    _send: function(current) {
+        var application = new GlideRecord(this.APPLICATION_TABLE);
+        if (!application.get(current.getValue('u_application')) || application.getValue('status') !== this.APP_ACCEPTED) {
+            return this._abort(current, 'Offers can only be sent for accepted applications.');
+        }
+        if (!current.getValue('u_sent_at')) {
+            current.setValue('u_sent_at', gs.nowDateTime());
+        }
+        return true;
+    },
+
+    _accept: function(current, application) {
+        var check = this.checkAcceptance(current);
+        if (!check.ok) {
+            return this._abort(current, check.message);
+        }
+
+        if (!current.getValue('u_responded_at')) {
+            current.setValue('u_responded_at', gs.nowDateTime());
+        }
+        if (this._hasClaimField()) {
+            current.setValue(this.OFFER_CLAIM_FIELD, check.studentId);
+        }
+
+        if (application.getValue('status') !== this.APP_ACCEPTED) {
+            application.setValue('status', this.APP_ACCEPTED);
+        }
+        if (!application.getValue('decided_at')) {
+            application.setValue('decided_at', gs.nowDateTime());
+        }
+        application.update();
+
+        this._closeOtherOpenApplications(check.studentId, current.getValue('u_application'));
+        return true;
+    },
+
+    _reject: function(current) {
+        if (!current.getValue('u_responded_at')) {
+            current.setValue('u_responded_at', gs.nowDateTime());
+        }
+        return true;
+    },
+
+    _activate: function(current) {
+        var start = current.getValue('u_start_date');
+        if (!start) {
+            return this._abort(current, 'A start date is required before an offer can become active.');
+        }
+        if (gs.nowDate() < start) {
+            return this._abort(current, 'An offer cannot become active before its start date.');
+        }
+        return true;
+    },
+
+    _end: function(current) {
+        var end = current.getValue('u_end_date');
+        if (!end) {
+            return this._abort(current, 'An end date is required before an offer can end.');
+        }
+        if (gs.nowDate() <= end) {
+            return this._abort(current, 'An offer cannot end until after its end date.');
+        }
+        if (this._hasClaimField()) {
+            current.setValue(this.OFFER_CLAIM_FIELD, '');
+        }
+        return true;
+    },
+
+    _closeOtherOpenApplications: function(studentId, acceptedApplicationId) {
+        var applications = new GlideRecord(this.APPLICATION_TABLE);
+        applications.addQuery('student_id', studentId);
+        applications.addQuery('status', 'IN', this.APP_OPEN + ',' + this.APP_OPEN_ALT);
+        applications.addQuery('sys_id', '!=', acceptedApplicationId);
+        applications.query();
+        while (applications.next()) {
+            applications.setValue('status', this.APP_CLOSED);
+            if (!applications.getValue('decided_at')) {
+                applications.setValue('decided_at', gs.nowDateTime());
+            }
+            applications.setWorkflow(false);
+            applications.update();
+        }
+    },
+
+    _applicationCheck: function(current) {
+        var applicationId = current.getValue('u_application');
+        if (!applicationId) {
+            return { ok: false, message: 'An offer requires a valid application.', application: null };
+        }
+
+        var application = new GlideRecord(this.APPLICATION_TABLE);
+        if (!application.get(applicationId)) {
+            return { ok: false, message: 'The linked application no longer exists.', application: null };
+        }
+
+        return { ok: true, message: '', application: application };
+    },
+
+    _applicationIdsForStudent: function(studentId) {
+        var ids = [];
+        var applications = new GlideRecord(this.APPLICATION_TABLE);
+        applications.addQuery('student_id', studentId);
+        applications.query();
+        while (applications.next()) {
+            ids.push(applications.getUniqueValue());
+        }
+        return ids;
+    },
+
+    _dateError: function(current) {
+        var start = current.getValue('u_start_date');
+        var end = current.getValue('u_end_date');
+        if (start && end && end <= start) {
+            return 'End date must be after start date.';
+        }
+        return '';
+    },
+
+    _isValidTransition: function(from, to) {
+        if (this._isRejected(from) || from === this.OFFER_ENDED) {
+            return false;
+        }
+        if (to === this.OFFER_SENT) {
+            return from === '' || from === this.OFFER_DRAFT;
+        }
+        if (to === this.OFFER_ACCEPTED) {
+            return from === this.OFFER_SENT;
+        }
+        if (this._isRejected(to)) {
+            return from === this.OFFER_SENT;
+        }
+        if (to === this.OFFER_ACTIVE) {
+            return from === this.OFFER_ACCEPTED;
+        }
+        if (to === this.OFFER_ENDED) {
+            return from === this.OFFER_ACTIVE;
+        }
+        return false;
+    },
+
+    _isRejected: function(status) {
+        return status === this.OFFER_REJECTED || status === this.OFFER_REJECTED_ALT;
+    },
+
+    _hasClaimField: function() {
+        var offer = new GlideRecord(this.OFFER_TABLE);
+        return offer.isValidField(this.OFFER_CLAIM_FIELD);
+    },
+
+    _abort: function(current, message) {
+        gs.addErrorMessage(message);
+        current.setAbortAction(true);
+        return false;
+    },
+
+    type: 'InternshipOfferLifecycleService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-07 14:11:31</sys_created_on>
+        <sys_id>491e3141870d53103d6bcbf5cebb3596</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>InternshipOfferLifecycleService</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_491e3141870d53103d6bcbf5cebb3596</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-07 14:11:31</sys_updated_on>
+    </sys_script_include>
+</record_update>

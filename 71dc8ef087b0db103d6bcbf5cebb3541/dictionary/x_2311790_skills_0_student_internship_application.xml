@@ -6,6 +6,7 @@
                 <element inactive_on_update="false" label="Rejected" sequence="2" value="rejected"/>
                 <element inactive_on_update="false" label="Pending" sequence="0" value="pending"/>
                 <element inactive_on_update="false" label="Accepted" sequence="1" value="accepted"/>
+                <element inactive_on_update="false" label="Closed" sequence="3" value="closed"/>
             </choice>
         </element>
         <element label="Internship ID" max_length="32" name="internship_id" reference="x_2311790_skills_0_internship_posting" type="reference"/>

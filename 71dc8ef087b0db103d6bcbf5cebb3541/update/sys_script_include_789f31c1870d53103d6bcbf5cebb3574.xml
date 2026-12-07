@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.InternshipStudentOffers</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>InternshipStudentOffers</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var InternshipStudentOffers = Class.create();
+InternshipStudentOffers.prototype = {
+    initialize: function() {},
+
+    getByStudentId: function(studentId) {
+        var response = {
+            ok: true,
+            offers: [],
+            code: '',
+            message: ''
+        };
+
+        if (!studentId) {
+            return { ok: false, offers: [], code: 'NOT_AUTHENTICATED', message: 'Student ID required.' };
+        }
+
+        var applicationIds = [];
+        var applications = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        applications.addQuery('student_id', studentId);
+        applications.query();
+        while (applications.next()) {
+            applicationIds.push(applications.getUniqueValue());
+        }
+
+        if (!applicationIds.length) {
+            return response;
+        }
+
+        var offers = new GlideRecord('x_2311790_skills_0_internship_offer');
+        offers.addQuery('u_application', 'IN', applicationIds.join(','));
+        offers.addQuery('u_status', '!=', 'draft');
+        offers.orderByDesc('sys_created_on');
+        offers.query();
+        while (offers.next()) {
+            var applicationId = offers.getValue('u_application');
+            var postingId = '';
+            var postingTitle = '';
+            var application = new GlideRecord('x_2311790_skills_0_student_internship_application');
+            if (application.get(applicationId)) {
+                postingId = application.getValue('internship_id');
+                var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+                if (posting.get(postingId)) {
+                    postingTitle = posting.getValue('u_title');
+                }
+            }
+            response.offers.push({
+                offer_id: offers.getUniqueValue(),
+                application_id: applicationId,
+                posting_id: postingId,
+                posting_title: postingTitle,
+                status: offers.getValue('u_status'),
+                offer_details: offers.getValue('u_offer_details'),
+                sent_at: offers.getValue('u_sent_at'),
+                responded_at: offers.getValue('u_responded_at'),
+                start_date: offers.getValue('u_start_date'),
+                end_date: offers.getValue('u_end_date'),
+                created_on: offers.getValue('sys_created_on')
+            });
+        }
+
+        return response;
+    },
+
+    type: 'InternshipStudentOffers'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-07 14:17:52</sys_created_on>
+        <sys_id>789f31c1870d53103d6bcbf5cebb3574</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>InternshipStudentOffers</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_789f31c1870d53103d6bcbf5cebb3574</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-07 14:17:52</sys_updated_on>
+    </sys_script_include>
+</record_update>

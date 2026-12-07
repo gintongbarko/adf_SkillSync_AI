@@ -1,19 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="0c297a50874d17903d6bcbf5cebb354a" label="Internship Offer" max_length="40" name="x_2311790_skills_0_internship_offer" type="collection">
+        <element label="Student Accepted" max_length="32" name="u_student_accepted" reference="sys_user" type="reference"/>
+        <element label="End Date" max_length="40" name="u_end_date" type="glide_date"/>
+        <element label="Start Date" max_length="40" name="u_start_date" type="glide_date"/>
         <element label="Responded At" max_length="40" name="u_responded_at" type="glide_date_time"/>
         <element label="Offer Details" max_length="4000" name="u_offer_details" type="string"/>
         <element choice="3" default="draft" label="Status" mandatory="true" max_length="40" name="u_status" type="choice">
             <choice>
-                <element inactive_on_update="false" label="Sent" sequence="200" value="sent"/>
-                <element inactive_on_update="false" label="Draft" sequence="100" value="draft"/>
-                <element inactive_on_update="false" label="Declined" sequence="400" value="declined"/>
-                <element inactive_on_update="false" label="Accepted" sequence="300" value="accepted"/>
+                <element inactive_on_update="false" label="Sent" sequence="1" value="sent"/>
+                <element inactive_on_update="false" label="Draft" sequence="0" value="draft"/>
+                <element inactive_on_update="false" label="Ended" sequence="5" value="ended"/>
+                <element inactive_on_update="false" label="Declined" sequence="3" value="declined"/>
+                <element inactive_on_update="false" label="Active" sequence="4" value="active"/>
+                <element inactive_on_update="false" label="Accepted" sequence="2" value="accepted"/>
             </choice>
         </element>
         <element label="Sent At" max_length="40" name="u_sent_at" type="glide_date_time"/>
         <element label="Application" mandatory="true" max_length="32" name="u_application" reference="x_2311790_skills_0_student_internship_application" type="reference"/>
         <index name="index">
             <element name="u_application"/>
+        </index>
+        <index name="index2">
+            <element name="u_student_accepted"/>
         </index>
     </element>
 </database>

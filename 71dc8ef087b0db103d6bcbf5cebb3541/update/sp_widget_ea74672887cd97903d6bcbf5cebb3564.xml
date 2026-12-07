@@ -7,11 +7,30 @@
     c.loading = false;
     c.selectedApp = null;
     c.showModal = false;
-    c.modalDetails = '';
-    c.modalError = '';
-    c.modalBusy = false;
+    c.modal = {
+        details: '',
+        startDate: null,
+        endDate: null,
+        error: '',
+        busy: false
+    };
 
-    // Apply the server response (fresh list + banners) in one place
+    function formatLocalYYYYMMDD(val) {
+        if (!val) {
+            return '';
+        }
+        if (val instanceof Date) {
+            if (isNaN(val.getTime())) {
+                return '';
+            }
+            var y = val.getFullYear();
+            var m = ('0' + (val.getMonth() + 1)).slice(-2);
+            var d = ('0' + val.getDate()).slice(-2);
+            return y + '-' + m + '-' + d;
+        }
+        return String(val).trim();
+    }
+
     function applyResult(result, keepMessage) {
         c.data.applications = result.applications || [];
         c.data.error = result.error || '';
@@ -20,9 +39,13 @@
 
     c.openCreateModal = function(app) {
         c.selectedApp = app;
-        c.modalDetails = '';
-        c.modalError = '';
-        c.modalBusy = false;
+        c.modal = {
+            details: '',
+            startDate: null,
+            endDate: null,
+            error: '',
+            busy: false
+        };
         c.showModal = true;
     };
 
@@ -32,29 +55,43 @@
     };
 
     c.confirmCreateOffer = function() {
-        if (!c.selectedApp || c.modalBusy) {
+        if (!c.selectedApp || c.modal.busy) {
             return;
         }
-        c.modalBusy = true;
-        c.modalError = '';
+        c.modal.error = '';
+
+        var startStr = formatLocalYYYYMMDD(c.modal.startDate);
+        var endStr = formatLocalYYYYMMDD(c.modal.endDate);
+
+        if (!startStr || !endStr) {
+            c.modal.error = 'Start date and end date are required.';
+            return;
+        }
+        if (endStr <= startStr) {
+            c.modal.error = 'End date must be after start date.';
+            return;
+        }
+
+        c.modal.busy = true;
 
         c.server.get({
             action: 'create',
             application_id: c.selectedApp.application_id,
-            details: c.modalDetails
+            details: c.modal.details,
+            start_date: startStr,
+            end_date: endStr
         }).then(function(response) {
-            c.modalBusy = false;
+            c.modal.busy = false;
             var result = response && response.data ? response.data : {};
             if (result.error) {
-                // Keep the modal open and show the error inside it
-                c.modalError = result.error;
+                c.modal.error = result.error;
                 return;
             }
             c.closeModal();
             applyResult(result, true);
         }, function() {
-            c.modalBusy = false;
-            c.modalError = 'Failed to create offer';
+            c.modal.busy = false;
+            c.modal.error = 'Failed to create offer';
         });
     };
 
@@ -79,7 +116,9 @@
             c.data.error = 'Failed to send offer';
         });
     };
-};]]></client_script>
+};
+
+]]></client_script>
         <controller_as>c</controller_as>
         <css>/* Modal styles - no external dependencies */&#13;
 .ss-modal-backdrop {&#13;
@@ -198,7 +237,7 @@
     data.error = '';
     data.message = '';
 
-    var service = new InternshipOfferService();
+    var service = new InternshipOfferServiceExt();
     var inputData = input || {};
     var action = inputData.action || '';
 
@@ -206,7 +245,11 @@
         if (action === 'create') {
             var createResult = service.create(
                 inputData.application_id,
-                { details: inputData.details || '' }
+                {     
+				    details: inputData.details || '',
+					start_date: inputData.start_date || '',
+					end_date: inputData.end_date || ''
+				}
             );
 
             if (!createResult.ok) {
@@ -252,10 +295,13 @@
             } else if (status === 'declined') {
                 app.offer_status_label = 'Declined';
                 app.offer_status_class = 'ss-badge--danger';
-            } else {
-                app.offer_status_label = 'No offer';
-                app.offer_status_class = 'ss-badge--neutral';
-            }
+            }  else if (status === 'active') {
+					app.offer_status_label = 'Active';
+					app.offer_status_class = 'ss-badge--success';
+				} else if (status === 'ended') {
+					app.offer_status_label = 'Ended';
+					app.offer_status_class = 'ss-badge--neutral';
+				}
 
             return app;
         });
@@ -270,14 +316,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-06 08:22:00</sys_created_on>
         <sys_id>ea74672887cd97903d6bcbf5cebb3564</sys_id>
-        <sys_mod_count>14</sys_mod_count>
+        <sys_mod_count>17</sys_mod_count>
         <sys_name>Manage Offers</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_ea74672887cd97903d6bcbf5cebb3564</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-06 09:29:21</sys_updated_on>
+        <sys_updated_on>2026-12-07 14:42:39</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-card">
     <div class="ss-card__header">
@@ -345,7 +391,7 @@
     </div>
   </div>
 
- <!-- Create offer modal -->
+	<!-- Create offer modal -->
 <div class="ss-modal-backdrop" ng-if="c.showModal"
      ng-click="$event.target === $event.currentTarget && c.closeModal()">
   <form class="ss-modal" role="dialog" aria-modal="true" aria-labelledby="offerModalTitle"
@@ -358,8 +404,8 @@
     </div>
 
     <div class="ss-modal__body">
-      <div class="ss-banner ss-banner--danger" ng-if="c.modalError" role="alert">
-        <div class="ss-banner__body">{{ c.modalError }}</div>
+      <div class="ss-banner ss-banner--danger" ng-if="c.modal.error" role="alert">
+        <div class="ss-banner__body">{{ c.modal.error }}</div>
       </div>
 
       <p class="ss-small">
@@ -370,19 +416,32 @@
       <div class="form-group">
         <label for="offerDetails">Offer details</label>
         <textarea class="form-control" id="offerDetails" rows="4" maxlength="4000"
-                  ng-model="c.modalDetails"
+                  ng-model="c.modal.details"
                   placeholder="Enter offer terms, salary, start date, etc."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label for="offerStartDate">Start Date</label>
+          <input type="date" class="form-control" id="offerStartDate" ng-model="c.modal.startDate">
+        </div>
+        <div class="form-group col-md-6">
+          <label for="offerEndDate">End Date</label>
+          <input type="date" class="form-control" id="offerEndDate" ng-model="c.modal.endDate">
+        </div>
       </div>
     </div>
 
     <div class="ss-modal__footer">
       <button type="button" class="ss-btn ss-btn--secondary" ng-click="c.closeModal()">Cancel</button>
-      <button type="submit" class="ss-btn ss-btn--primary" ng-disabled="c.modalBusy">
-        {{ c.modalBusy ? 'Creating...' : 'Create offer' }}
+      <button type="submit" class="ss-btn ss-btn--primary" ng-disabled="c.modal.busy">
+        {{ c.modal.busy ? 'Creating...' : 'Create offer' }}
       </button>
     </div>
   </form>
 </div>
+
+
 </div>]]></template>
     </sp_widget>
 </record_update>
