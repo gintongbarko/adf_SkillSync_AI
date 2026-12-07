@@ -39,13 +39,13 @@ InternshipOfferServiceExt.prototype.create = function(applicationId, offerData) 
     if (this._getOfferForApplication(applicationId)) {
         return this._failure('DUPLICATE', 'An offer already exists for this application.');
     }
-	if (!offerData || !offerData.start_date || !offerData.end_date) {
-		return this._failure('INVALID_INPUT', 'Start date and end date are required.');
-	}
+    if (!offerData || !offerData.start_date || !offerData.end_date) {
+        return this._failure('INVALID_INPUT', 'Start date and end date are required.');
+    }
 
-	if (offerData.end_date <= offerData.start_date) {
-		return this._failure('INVALID_INPUT', 'End date must be after start date.');
-	}
+    if (offerData.end_date <= offerData.start_date) {
+        return this._failure('INVALID_INPUT', 'End date must be after start date.');
+    }
 
     var offer = new GlideRecord('x_2311790_skills_0_internship_offer');
     offer.initialize();
@@ -65,6 +65,118 @@ InternshipOfferServiceExt.prototype.create = function(applicationId, offerData) 
     }
 
     return this._success(offerId, 'draft', 'Offer created.');
+};
+
+InternshipOfferServiceExt.prototype.getForCurrentStudent = function() {
+    var studentId = gs.getUserID();
+    var response = {
+        ok: true,
+        offers: [],
+        code: '',
+        message: ''
+    };
+
+    if (!studentId) {
+        return { ok: false, offers: [], code: 'NOT_AUTHENTICATED', message: 'You must be signed in.' };
+    }
+
+    var applicationIds = [];
+    var applications = new GlideRecord('x_2311790_skills_0_student_internship_application');
+    applications.addQuery('student_id', studentId);
+    applications.query();
+    while (applications.next()) {
+        applicationIds.push(applications.getUniqueValue());
+    }
+
+    if (!applicationIds.length) {
+        return response;
+    }
+
+    var offers = new GlideRecord('x_2311790_skills_0_internship_offer');
+    offers.addQuery('u_application', 'IN', applicationIds.join(','));
+    offers.addQuery('u_status', '!=', 'draft');
+    offers.orderByDesc('sys_created_on');
+    offers.query();
+    while (offers.next()) {
+        var applicationId = offers.getValue('u_application');
+        var postingId = '';
+        var postingTitle = '';
+        var application = new GlideRecord('x_2311790_skills_0_student_internship_application');
+        if (application.get(applicationId)) {
+            postingId = application.getValue('internship_id');
+            postingTitle = this._getPostingTitle(postingId);
+        }
+        response.offers.push({
+            offer_id: offers.getUniqueValue(),
+            application_id: applicationId,
+            posting_id: postingId,
+            posting_title: postingTitle,
+            status: offers.getValue('u_status'),
+            offer_details: offers.getValue('u_offer_details'),
+            start_date: offers.getValue('u_start_date') || '',
+            end_date: offers.getValue('u_end_date') || '',
+            sent_at: offers.getValue('u_sent_at'),
+            responded_at: offers.getValue('u_responded_at'),
+            created_on: offers.getValue('sys_created_on')
+        });
+    }
+
+    return response;
+};
+
+InternshipOfferServiceExt.prototype.getForManager = function() {
+    var response = {
+        ok: true,
+        applications: [],
+        code: '',
+        message: ''
+    };
+
+    if (!this._isCurrentOrgHead()) {
+        return { ok: false, applications: [], code: 'NOT_AUTHORIZED', message: 'You are not allowed to manage offers.' };
+    }
+
+    var postingIds = [];
+    var postings = new GlideRecord('x_2311790_skills_0_internship_posting');
+    postings.addQuery('sys_created_by', gs.getUserName());
+    postings.query();
+    while (postings.next()) {
+        postingIds.push(postings.getUniqueValue());
+    }
+
+    if (!postingIds.length) {
+        return response;
+    }
+
+    var applications = new GlideRecord('x_2311790_skills_0_student_internship_application');
+    applications.addQuery('internship_id', 'IN', postingIds.join(','));
+    applications.addQuery('status', 'accepted');
+    applications.orderByDesc('sys_created_on');
+    applications.query();
+    while (applications.next()) {
+        var applicationId = applications.getUniqueValue();
+        var postingId = applications.getValue('internship_id');
+        var studentId = applications.getValue('student_id');
+        var postingTitle = this._getPostingTitle(postingId);
+        var offer = this._getOfferForApplication(applicationId);
+        response.applications.push({
+            application_id: applicationId,
+            posting_id: postingId,
+            posting_title: postingTitle,
+            student_id: studentId,
+            student_name: this._getUserName(studentId),
+            created_on: applications.getValue('sys_created_on'),
+            offer_id: offer ? offer.getUniqueValue() : '',
+            offer_status: offer ? offer.getValue('u_status') : '',
+            offer_details: offer ? offer.getValue('u_offer_details') : '',
+            start_date: offer ? (offer.getValue('u_start_date') || '') : '',
+            end_date: offer ? (offer.getValue('u_end_date') || '') : '',
+            sent_at: offer ? offer.getValue('u_sent_at') : '',
+            responded_at: offer ? offer.getValue('u_responded_at') : ''
+        });
+    }
+
+    return response;
 };
 
 InternshipOfferServiceExt.prototype._respond = function(offerId, response) {
@@ -94,7 +206,7 @@ InternshipOfferServiceExt.prototype._respond = function(offerId, response) {
 
     offer.setValue('u_status', response);
     if (!offer.getValue('u_responded_at')) {
-        offer.setValue('u_responded_at', gs.nowDateTime());
+        offer.setValue('u_responded_at', new GlideDateTime().getValue());
     }
     if (!offer.update()) {
         return this._failure('INVALID_STATE', 'The response could not be saved.');
@@ -113,19 +225,30 @@ InternshipOfferServiceExt.prototype._respond = function(offerId, response) {
     return this._success(offerId, response, 'Offer ' + response + '.');
 };
 
+InternshipOfferServiceExt.prototype._getPostingTitle = function(postingId) {
+    if (!postingId) {
+        return '';
+    }
+    var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
+    if (posting.get(postingId)) {
+        return posting.getValue('u_title') || '';
+    }
+    return '';
+};
+
 InternshipOfferServiceExt.prototype.type = 'InternshipOfferServiceExt';
 ]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-07 14:17:10</sys_created_on>
         <sys_id>7f6fb581870d53103d6bcbf5cebb3534</sys_id>
-        <sys_mod_count>1</sys_mod_count>
+        <sys_mod_count>3</sys_mod_count>
         <sys_name>InternshipOfferServiceExt</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_7f6fb581870d53103d6bcbf5cebb3534</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-07 14:27:27</sys_updated_on>
+        <sys_updated_on>2026-12-07 14:59:28</sys_updated_on>
     </sys_script_include>
 </record_update>

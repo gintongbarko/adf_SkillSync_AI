@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope) {
+    var c = this;
+    c.loading = false;
+    c.busy = {};
+
+    c.refresh = function() {
+        if (c.loading) {
+            return;
+        }
+        c.loading = true;
+        c.server.get({ action: 'refresh' }).then(function(response) {
+            applyResult(response && response.data ? response.data : {});
+        }, function() {
+            c.loading = false;
+            c.data.error = 'Offers could not be loaded.';
+        });
+    };
+
+    c.respond = function(offer, action) {
+        if (!offer || !offer.offer_id || c.busy[offer.offer_id]) {
+            return;
+        }
+        c.busy[offer.offer_id] = true;
+        c.data.error = '';
+        c.data.message = '';
+
+        c.server.get({
+            action: action,
+            offer_id: offer.offer_id
+        }).then(function(response) {
+            applyResult(response && response.data ? response.data : {});
+        }, function() {
+            c.busy[offer.offer_id] = false;
+            c.data.error = 'The offer could not be updated.';
+        });
+    };
+
+    function applyResult(result) {
+        result = result || {};
+        c.data.offers = result.offers || [];
+        c.data.error = result.error || '';
+        c.data.message = result.message || '';
+        c.loading = false;
+        c.busy = {};
+    }
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>my_offers</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>My Offers Student</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user</roles>
+        <script><![CDATA[(function() {
+    data.offers = [];
+    data.error = '';
+    data.message = '';
+
+    var inputData = input || {};
+    var action = inputData.action || '';
+    var offerService = new InternshipOfferServiceExt();
+    var listService = new InternshipStudentOffers();
+
+    try {
+        if (action === 'accept' || action === 'decline') {
+            handleResponse(action, inputData.offer_id || '');
+        }
+        loadOffers();
+    } catch (e) {
+        gs.error('my_offers widget failed: ' + e.message);
+        data.error = 'Offers could not be loaded.';
+    }
+
+    function handleResponse(responseAction, offerId) {
+        var result = responseAction === 'accept'
+            ? offerService.accept(offerId)
+            : offerService.decline(offerId);
+
+        if (!result || !result.ok) {
+            data.error = result && result.message
+                ? result.message
+                : 'The offer could not be updated.';
+            return;
+        }
+
+        data.message = result.message || 'Offer updated.';
+    }
+
+    function loadOffers() {
+        var result = listService.getByStudentId(gs.getUserID());
+        if (!result || !result.ok) {
+            data.error = result && result.message
+                ? result.message
+                : 'Offers could not be loaded.';
+            return;
+        }
+
+        data.offers = (result.offers || []).map(function(offer) {
+            var meta = statusMeta(offer.status);
+            return {
+                offer_id: offer.offer_id,
+                application_id: offer.application_id,
+                posting_id: offer.posting_id,
+                posting_title: offer.posting_title,
+                status: offer.status,
+                status_label: meta.label,
+                status_class: meta.cls,
+                offer_details: offer.offer_details,
+                sent_at: offer.sent_at,
+                responded_at: offer.responded_at,
+                start_date: offer.start_date || '',
+                end_date: offer.end_date || '',
+                created_on: offer.created_on,
+                can_respond: offer.status === 'sent'
+            };
+        });
+    }
+
+    function statusMeta(value) {
+        if (value === 'sent') {
+            return { label: 'Sent', cls: 'ss-badge--info' };
+        }
+        if (value === 'accepted') {
+            return { label: 'Accepted', cls: 'ss-badge--success' };
+        }
+        if (value === 'declined' || value === 'rejected') {
+            return { label: 'Declined', cls: 'ss-badge--danger' };
+        }
+        if (value === 'active') {
+            return { label: 'Active', cls: 'ss-badge--success' };
+        }
+        if (value === 'ended') {
+            return { label: 'Ended', cls: 'ss-badge--neutral' };
+        }
+        return { label: value || 'Unknown', cls: 'ss-badge--neutral' };
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-07 14:50:32</sys_created_on>
+        <sys_id>82e60a81874d53103d6bcbf5cebb3594</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>My Offers Student</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_82e60a81874d53103d6bcbf5cebb3594</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-07 14:50:32</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-card">
+    <div class="ss-card__header">
+      My Offers
+      <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm"
+              ng-click="c.refresh()"
+              ng-disabled="c.loading">Refresh</button>
+    </div>
+
+    <div class="ss-card__body ss-stack">
+      <div class="ss-banner ss-banner--success" ng-if="c.data.message" role="status">
+        <div class="ss-banner__body">{{ c.data.message }}</div>
+      </div>
+
+      <div class="ss-banner ss-banner--danger" ng-if="c.data.error" role="alert">
+        <div class="ss-banner__body">{{ c.data.error }}</div>
+      </div>
+
+      <div class="ss-empty" ng-if="!c.data.error && !c.data.offers.length">
+        <div class="ss-empty__title">No offers yet</div>
+        <div class="ss-empty__text">Offers for your accepted applications will appear here.</div>
+      </div>
+
+      <div class="ss-table-wrap" ng-if="c.data.offers.length">
+        <table class="ss-table ss-table--striped">
+          <caption>Your internship offers</caption>
+          <thead>
+            <tr>
+              <th>Posting</th>
+              <th>Status</th>
+              <th>Details</th>
+              <th>Start date</th>
+              <th>End date</th>
+              <th>Sent</th>
+              <th>Responded</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="offer in c.data.offers track by offer.offer_id">
+              <td>{{ offer.posting_title }}</td>
+              <td>
+                <span class="ss-badge" ng-class="offer.status_class">{{ offer.status_label }}</span>
+              </td>
+              <td>{{ offer.offer_details || 'No details provided' }}</td>
+              <td>{{ offer.start_date || 'TBD' }}</td>
+              <td>{{ offer.end_date || 'TBD' }}</td>
+              <td>{{ offer.sent_at || 'Not sent' }}</td>
+              <td>{{ offer.responded_at || 'Not responded' }}</td>
+              <td>
+                <button type="button" class="ss-btn ss-btn--primary ss-btn--sm"
+                        ng-if="offer.can_respond"
+                        ng-disabled="c.busy[offer.offer_id]"
+                        ng-click="c.respond(offer, 'accept')">Accept</button>
+                <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm"
+                        ng-if="offer.can_respond"
+                        ng-disabled="c.busy[offer.offer_id]"
+                        ng-click="c.respond(offer, 'decline')">Decline</button>
+                <span ng-if="!offer.can_respond">No action needed</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>
