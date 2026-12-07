@@ -236,19 +236,59 @@ InternshipOfferServiceExt.prototype._getPostingTitle = function(postingId) {
     return '';
 };
 
+InternshipOfferServiceExt.prototype.send = function(offerId) {
+    var result = InternshipOfferService.prototype.send.call(this, offerId);
+    if (!result || !result.ok) {
+        return result;
+    }
+
+    try {
+        this._notifyOfferSent(offerId);
+    } catch (e) {
+        gs.error('InternshipOfferServiceExt.send notification failed: ' + e.message);
+    }
+
+    return result;
+};
+
+
+InternshipOfferServiceExt.prototype._notifyOfferSent = function(offerId) {
+    var offer = new GlideRecord('x_2311790_skills_0_internship_offer');
+    if (!offer.get(offerId)) {
+        return;
+    }
+
+    var application = new GlideRecord('x_2311790_skills_0_student_internship_application');
+    if (!application.get(offer.getValue('u_application'))) {
+        return;
+    }
+
+    var studentId = application.getValue('student_id');
+    if (!studentId) {
+        return;
+    }
+
+    var postingTitle = this._getPostingTitle(application.getValue('internship_id'));
+    new InternshipNotificationService().notify(
+        studentId,
+        'offer_sent',
+        'You received an offer for ' + (postingTitle || 'your internship') + '.',
+        application.getUniqueValue()
+    );
+}; 
 InternshipOfferServiceExt.prototype.type = 'InternshipOfferServiceExt';
 ]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-07 14:17:10</sys_created_on>
         <sys_id>7f6fb581870d53103d6bcbf5cebb3534</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>5</sys_mod_count>
         <sys_name>InternshipOfferServiceExt</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_7f6fb581870d53103d6bcbf5cebb3534</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-07 14:59:28</sys_updated_on>
+        <sys_updated_on>2026-12-07 15:40:25</sys_updated_on>
     </sys_script_include>
 </record_update>

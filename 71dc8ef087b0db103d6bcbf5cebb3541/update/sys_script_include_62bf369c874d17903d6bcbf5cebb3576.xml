@@ -19,7 +19,9 @@ InternshipApplicationService.prototype = {
         if (!studentId || !postingId) {
             return this._result(false, '', 'INVALID_INPUT', 'A posting is required.');
         }
-
+        if (this._hasActiveOrAcceptedOffer(studentId)) {
+            return this._result(false, '', 'ACTIVE_OFFER_EXISTS', 'You cannot apply while you have an accepted or active internship offer.');
+        }
         var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
         if (!posting.get(postingId)) {
             return this._result(false, '', 'POSTING_NOT_FOUND', 'This posting no longer exists.');
@@ -67,6 +69,17 @@ InternshipApplicationService.prototype = {
         existing.setLimit(1);
         existing.query();
         return existing.next();
+    },
+    _hasActiveOrAcceptedOffer: function(studentId) {
+        if (!studentId) {
+            return false;
+        }
+        var offers = new GlideRecord('x_2311790_skills_0_internship_offer');
+        offers.addQuery('u_application.student_id', studentId);
+        offers.addQuery('u_status', 'IN', 'accepted,active');
+        offers.setLimit(1);
+        offers.query();
+        return offers.next();
     },
 
     getForCurrentStudent: function() {
@@ -128,6 +141,11 @@ InternshipApplicationService.prototype = {
             return response;
         }
 
+       if (this._hasActiveOrAcceptedOffer(studentUserSysId)) {
+            response.error = 'active_offer_exists';
+            return response;
+        }
+		
         var posting = new GlideRecord('x_2311790_skills_0_internship_posting');
         if (!posting.get(postingSysId) || posting.getValue('u_status') !== 'open') {
             response.error = 'posting_closed';
@@ -491,13 +509,13 @@ InternshipApplicationService.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 11:02:39</sys_created_on>
         <sys_id>62bf369c874d17903d6bcbf5cebb3576</sys_id>
-        <sys_mod_count>2</sys_mod_count>
+        <sys_mod_count>3</sys_mod_count>
         <sys_name>InternshipApplicationService</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_62bf369c874d17903d6bcbf5cebb3576</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-07 14:56:07</sys_updated_on>
+        <sys_updated_on>2026-12-07 15:18:11</sys_updated_on>
     </sys_script_include>
 </record_update>
