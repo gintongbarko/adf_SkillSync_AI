@@ -344,14 +344,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-03 15:56:02</sys_created_on>
         <sys_id>d9bfed7787f813903d6bcbf5cebb356c</sys_id>
-        <sys_mod_count>20</sys_mod_count>
+        <sys_mod_count>21</sys_mod_count>
         <sys_name>SkillSync Header</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_d9bfed7787f813903d6bcbf5cebb356c</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-07 15:38:10</sys_updated_on>
+        <sys_updated_on>2026-12-08 14:46:20</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <header class="hdr">
     <div class="hdr__inner">
@@ -384,8 +384,8 @@
              href="/skillsync?id=nearby_orgs">Discover</a>
 
           <a class="hdr__link"
-             ng-class="{'is-active': c.page === 'my_matches'}"
-             href="/skillsync?id=my_matches">Matches</a>
+             ng-class="{'is-active': c.page === 'find_matches_student'}"
+             href="/skillsync?id=find_matches_student">Matches</a>
 
           <a class="hdr__link"
              ng-class="{'is-active': c.page === 'student_resume_upload'}"

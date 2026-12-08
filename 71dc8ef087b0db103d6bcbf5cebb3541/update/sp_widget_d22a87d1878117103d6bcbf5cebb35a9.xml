@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($window) {
+    var c = this;
+    var key = 'skillsync.matches.v3.' + c.data.user_id;
+    c.matches = [];
+
+    // Clear old v2 cache so stale u_description data is never used
+    try {
+        $window.sessionStorage.removeItem('skillsync.matches.v2.' + c.data.user_id);
+    } catch (e) {}
+
+    function save() {
+        try {
+            $window.sessionStorage.setItem(key, angular.toJson({ matches: c.matches }));
+        } catch (e) {}
+    }
+
+    c.find = function() {
+        if (c.loading) return;
+        c.loading = true;
+        c.message = '';
+        c.server.get({ action: 'find' }).then(function(response) {
+            c.loading = false;
+            c.matches = response.data.matches || [];
+            c.message = response.data.message;
+            save();
+        }, function() {
+            c.loading = false;
+            c.message = 'Request failed. Please try again.';
+        });
+    };
+
+    c.apply = function(m) {
+        if (m.applying) return;
+        m.applying = true;
+        m.error = '';
+        c.server.get({ action: 'apply', posting_id: m.internship_id }).then(function(response) {
+            m.applying = false;
+            m.applied = response.data.ok;
+            m.error = response.data.ok ? '' : response.data.message;
+            save();
+        }, function() {
+            m.applying = false;
+            m.error = 'Request failed. Please try again.';
+        });
+    };
+
+    var cached = null;
+    try { cached = JSON.parse($window.sessionStorage.getItem(key)); } catch (e) {}
+
+    if (cached && cached.matches && cached.matches.length) {
+        c.matches = cached.matches;
+    } else {
+        c.find();
+    }
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.ss-app {&#13;
+  max-height: calc(100vh - 65px);&#13;
+  overflow-y: auto;&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Find Match Toggle w Short Desc</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user,x_2311790_skills_0.admin</roles>
+        <script><![CDATA[(function () {
+    data.user_id = gs.getUserID();
+    data.matches = [];
+    data.reasons = {};
+    data.message = '';
+    data.ok = false;
+
+    var action = input && input.action;
+    if (!action) return;
+
+    try {
+        if (action === 'apply') {
+            var service = new InternshipApplicationService();
+            var applied = service.submit(input.posting_id);
+            data.ok = applied.ok;
+            data.message = applied.message || applied.code;
+            return;
+        }
+
+        if (action === 'find') {
+            var result = new InternshipMatcher_Alt().findMatchesForUser(data.user_id);
+            data.ok = result.ok;
+            data.matches = result.matches;
+            data.message = result.message;
+        }
+    } catch (e) {
+        gs.error('Match widget failed: ' + e.message);
+        data.message = 'Something went wrong. Please try again.';
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 14:21:54</sys_created_on>
+        <sys_id>d22a87d1878117103d6bcbf5cebb35a9</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>Find Match Toggle w Short Desc</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_d22a87d1878117103d6bcbf5cebb35a9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 14:43:20</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-stack" style="max-width:800px; margin:0 auto; padding:32px 16px;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
+      <div>
+        <h2 class="ss-h2">Your Matches</h2>
+        <div class="ss-small">Internships ranked against your resume</div>
+      </div>
+      <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm"
+              ng-click="c.find()" ng-disabled="c.loading || c.loadingReasons">Refresh</button>
+    </div>
+
+    <div class="ss-card" ng-if="c.loading">
+      <div class="ss-card__body ss-muted" style="text-align:center;">Finding your best matches...</div>
+    </div>
+
+    <div class="ss-banner" role="status" ng-if="!c.loading && c.message">
+      <div class="ss-banner__body">{{ c.message }}</div>
+    </div>
+
+    <div class="ss-card" ng-if="!c.loading" ng-repeat="m in c.matches track by m.internship_id">
+      <div class="ss-card__body ss-stack ss-stack--sm">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <h3 class="ss-h4">{{ m.title }}</h3>
+          <div style="font-size:40px; font-weight:800; line-height:1; color:#2563eb; white-space:nowrap;">{{ m.percentage }}%</div>
+        </div>
+
+
+        <p class="ss-text" ng-if="m.open"
+           style="white-space:pre-line; padding-top:12px; border-top:1px solid #e2e8f0;">{{ m.description || 'No description provided.' }}</p>
+
+        <div class="ss-small" style="color:#b91c1c;" ng-if="m.error" role="alert">{{ m.error }}</div>
+
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px;">
+          <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm" ng-click="m.open = !m.open">
+            {{ m.open ? 'Hide description' : 'View description' }}
+          </button>
+          <button type="button" class="ss-btn ss-btn--primary ss-btn--sm" ng-if="!m.applied"
+                  ng-disabled="m.applying" ng-click="c.apply(m)">
+            {{ m.applying ? 'Applying...' : 'Apply' }}
+          </button>
+          <span class="ss-badge" style="background:#dcfce7; color:#15803d;" ng-if="m.applied">Applied</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

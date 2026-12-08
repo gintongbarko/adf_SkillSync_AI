@@ -88,7 +88,7 @@
         <name>Find Match Toggle</name>
         <option_schema/>
         <public>false</public>
-        <roles/>
+        <roles>x_2311790_skills_0.student,x_2311790_skills_0.student_profile_user,x_2311790_skills_0.admin</roles>
         <script><![CDATA[(function() {
     data.user_id = gs.getUserID();
     data.matches = [];
@@ -168,14 +168,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 14:52:37</sys_created_on>
         <sys_id>5b64ff14870557903d6bcbf5cebb3507</sys_id>
-        <sys_mod_count>8</sys_mod_count>
+        <sys_mod_count>9</sys_mod_count>
         <sys_name>Find Match Toggle</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_5b64ff14870557903d6bcbf5cebb3507</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-06 10:07:06</sys_updated_on>
+        <sys_updated_on>2026-12-08 14:13:27</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-stack" style="max-width:800px; margin:0 auto; padding:32px 16px;">
 

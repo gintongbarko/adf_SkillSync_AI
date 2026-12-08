@@ -14,11 +14,61 @@ InternshipMatcher_Alt.prototype = {
     initialize: function () {
         this.studentTable = 'x_2311790_skills_0_student_profile';
         this.postingTable = 'x_2311790_skills_0_internship_posting';
+        this.applicationTable = 'x_2311790_skills_0_student_internship_application';
         this.topNProperty = 'x_2311790_skills_0.matching_top_n';
         this.defaultTopN = 5;
     },
 
-    findMatches: function (studentSysId) {
+    /**
+     * Full matching workflow for a logged-in student user:
+     * 1. Resolves latest student profile & embedding by sys_user sys_id
+     * 2. Excludes postings the student has already applied to
+     * 3. Scores, ranks, and slices top N open postings with descriptions
+     *
+     * @param {string} userId - sys_user sys_id (defaults to gs.getUserID())
+     * @returns {{ ok: boolean, matches: Array, message: string }}
+     */
+    findMatchesForUser: function (userId) {
+        var uid = userId || gs.getUserID();
+
+        var profile = new GlideRecord(this.studentTable);
+        profile.addQuery('u_user', uid);
+        profile.orderByDesc('sys_updated_on');
+        profile.setLimit(1);
+        profile.query();
+
+        if (!profile.next() || !profile.getValue('u_embedding')) {
+            return {
+                ok: false,
+                matches: [],
+                message: 'Upload your resume first, or wait for it to finish processing.'
+            };
+        }
+
+        var unappliedMatches = this.findMatches(profile.getUniqueValue(), {
+            excludeAppliedByUserId: uid,
+            includeDescription: true
+        });
+
+        if (!unappliedMatches.length) {
+            return {
+                ok: true,
+                matches: [],
+                message: 'No matching open internships found (or you have already applied to all suitable matches).'
+            };
+        }
+
+        return {
+            ok: true,
+            matches: unappliedMatches,
+            message: ''
+        };
+    },
+
+
+    findMatches: function (studentSysId, options) {
+        options = options || {};
+
         var profile = new GlideRecord(this.studentTable);
         if (!profile.get(studentSysId)) return [];
 
@@ -28,6 +78,10 @@ InternshipMatcher_Alt.prototype = {
             return [];
         }
 
+        var appliedPostings = options.excludeAppliedByUserId
+            ? this._getAppliedPostingIds(options.excludeAppliedByUserId)
+            : {};
+
         var matches = [];
         var skipped = 0;
         var gr = new GlideRecord(this.postingTable);
@@ -36,6 +90,9 @@ InternshipMatcher_Alt.prototype = {
         gr.query();
 
         while (gr.next()) {
+            var postingId = gr.getUniqueValue();
+            if (appliedPostings[postingId]) continue;
+
             var posting = this._parseVector(gr.getValue('u_embedding'));
             if (!posting || posting.length !== student.length) {
                 skipped++;
@@ -44,15 +101,21 @@ InternshipMatcher_Alt.prototype = {
 
             var score = this._cosine(student, posting);
 
-            matches.push({
-                internship_id: gr.getUniqueValue(),
+            var item = {
+                internship_id: postingId,
                 title: gr.getValue('u_title'),
                 score: score // unrounded, used for ranking
-            });
+            };
+
+            if (options.includeDescription) {
+                item.description = String(gr.getValue('u_short_description') || '');
+            }
+
+            matches.push(item);
         }
 
         if (skipped > 0) {
-            gs.warn('InternshipMatcher: skipped ' + skipped + ' posting(s) with invalid or mismatched embeddings');
+            gs.warn('InternshipMatcher_Alt: skipped ' + skipped + ' posting(s) with invalid or mismatched embeddings');
         }
 
         // Rank on full precision; sys_id makes exact ties deterministic
@@ -64,12 +127,30 @@ InternshipMatcher_Alt.prototype = {
 
         // Round only for output (1 decimal place)
         return matches.slice(0, this._getTopN()).map(function (m) {
-            return {
+            var out = {
                 internship_id: m.internship_id,
                 title: m.title,
-                percentage: Math.round(Math.max(0, Math.min(1, m.score)) * 1000) / 10
+                percentage: Math.round(Math.max(0, Math.min(2, m.score)) * 1000) / 10
             };
+            if (options.includeDescription) {
+                out.description = m.description;
+            }
+            return out;
         });
+    },
+
+    _getAppliedPostingIds: function (userId) {
+        var applied = {};
+        var appGr = new GlideRecord(this.applicationTable);
+        appGr.addQuery('student_id', userId);
+        appGr.query();
+        while (appGr.next()) {
+            var internshipId = appGr.getValue('internship_id');
+            if (internshipId) {
+                applied[String(internshipId)] = true;
+            }
+        }
+        return applied;
     },
 
     // Returns { values: unit vector, length: n }, or null if unusable
@@ -127,13 +208,13 @@ InternshipMatcher_Alt.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-01 16:50:40</sys_created_on>
         <sys_id>08f86fcb87b01f503d6bcbf5cebb357a</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>3</sys_mod_count>
         <sys_name>InternshipMatcher_Alt</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_08f86fcb87b01f503d6bcbf5cebb357a</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-01 16:50:40</sys_updated_on>
+        <sys_updated_on>2026-12-08 14:43:43</sys_updated_on>
     </sys_script_include>
 </record_update>

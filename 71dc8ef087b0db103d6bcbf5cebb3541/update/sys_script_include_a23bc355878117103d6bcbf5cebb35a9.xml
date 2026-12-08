@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_2311790_skills_0.ReasonCreatorService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Generates and saves u_short_description for a single posting record</description>
+        <mobile_callable>false</mobile_callable>
+        <name>ReasonCreatorService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ReasonCreatorService = Class.create();
+ReasonCreatorService.prototype = {
+    initialize: function() {},
+
+    TABLE_NAME: 'x_2311790_skills_0_internship_posting',
+    MAX_BATCH: 5,
+
+    /**
+     * Generates and saves u_short_description for a single posting record
+     * using u_description and u_required_skills.
+     * Skips the LLM call if u_short_description is already populated unless force=true.
+     *
+     * @param {string} postingSysId - sys_id of x_2311790_skills_0_internship_posting
+     * @param {boolean} [force] - regenerate even if u_short_description already exists
+     * @returns {{ ok: boolean, short_description: string, skipped: boolean, error: string }}
+     */
+    populateShortDescription: function(postingSysId, force) {
+        var result = { ok: false, short_description: '', skipped: false, error: '' };
+        if (!postingSysId) {
+            result.error = 'missing_posting_id';
+            return result;
+        }
+
+        var gr = new GlideRecord(this.TABLE_NAME);
+        if (!gr.get(postingSysId)) {
+            result.error = 'posting_not_found';
+            return result;
+        }
+
+        var existing = String(gr.getValue('u_short_description') || '').trim();
+        if (existing && !force) {
+            result.ok = true;
+            result.short_description = existing;
+            result.skipped = true;
+            return result;
+        }
+
+        var batchRes = this.populateShortDescriptions([postingSysId], force);
+        if (batchRes.error) {
+            result.error = batchRes.error;
+            return result;
+        }
+
+        var generated = batchRes.descriptionsById[String(postingSysId)] || '';
+        if (!generated) {
+            result.error = 'short_description_empty';
+            return result;
+        }
+
+        result.ok = true;
+        result.short_description = generated;
+        return result;
+    },
+
+    /**
+     * Batch-generates and saves u_short_description for up to MAX_BATCH postings
+     * that are missing u_short_description (or all specified IDs if force=true).
+     *
+     * @param {Array<string>} [postingIds] - optional list of posting sys_ids
+     * @param {boolean} [force] - overwrite existing u_short_description values
+     * @returns {{ descriptionsById: Object, updatedCount: number, error: string }}
+     */
+    populateShortDescriptions: function(postingIds, force) {
+        var result = { descriptionsById: {}, updatedCount: 0, error: '' };
+        var cappedIds = this._capIds(postingIds, this.MAX_BATCH);
+
+        var postings = this._getPostings(cappedIds, this.MAX_BATCH, force);
+        if (!postings.length) {
+            return result;
+        }
+
+        var apiKey = gs.getProperty('x_2311790_skills_0.openrouter_api_key');
+        if (!apiKey) {
+            result.error = 'generation_not_configured';
+            return result;
+        }
+
+        var model = gs.getProperty('x_2311790_skills_0.openrouter_model') || 'google/gemma-4-31b-it:free';
+        var candidates = [];
+        var i;
+        for (i = 0; i < postings.length; i++) {
+            candidates.push({
+                posting_id: postings[i].posting_id,
+                u_title: postings[i].u_title,
+                u_description: this._truncate(postings[i].u_description, 1500),
+                u_required_skills: this._truncate(postings[i].u_required_skills, 600)
+            });
+        }
+
+        var systemPrompt = 'You are an internship catalog assistant. Summarize each internship ' +
+            'posting using its title (u_title), description (u_description), and required skills ' +
+            '(u_required_skills) into a crisp, 1-to-2 sentence short description (max 220 characters) ' +
+            'highlighting the role focus and key skills. Return ONLY JSON shaped as ' +
+            '{"summaries":[{"posting_id":"<id>","short_description":"<summary>"}]}. ' +
+            'Only use posting_id values that were provided.';
+
+        var userPrompt = 'POSTINGS (x_2311790_skills_0_internship_posting, max ' + this.MAX_BATCH + '):\n' +
+            JSON.stringify(candidates);
+
+        var payload = {
+            model: model,
+            temperature: 0.2,
+            stream: false,
+            response_format: { type: 'json_object' },
+            messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userPrompt }
+            ]
+        };
+
+        var apiResponse = this._postJson('https://openrouter.ai/api/v1/chat/completions', payload, apiKey);
+        if (apiResponse.error) {
+            result.error = apiResponse.error;
+            return result;
+        }
+
+        try {
+            var envelope = JSON.parse(apiResponse.body);
+            var content = envelope.choices[0].message.content;
+            var parsed = JSON.parse(this._stripFences(content));
+            var list = parsed && parsed.summaries ? parsed.summaries : [];
+
+            for (i = 0; i < list.length; i++) {
+                var pid = list[i].posting_id ? String(list[i].posting_id) : '';
+                var shortDesc = list[i].short_description ? String(list[i].short_description).trim() : '';
+                if (!pid || !shortDesc) continue;
+
+                if (this._saveShortDescription(pid, shortDesc)) {
+                    result.descriptionsById[pid] = shortDesc;
+                    result.updatedCount++;
+                }
+            }
+        } catch (e) {
+            gs.error('ReasonCreatorService parse error: ' + e.message);
+            result.error = 'short_description_parse_failed';
+        }
+
+        return result;
+    },
+
+    _saveShortDescription: function(postingSysId, shortDesc) {
+        var gr = new GlideRecord(this.TABLE_NAME);
+        if (!gr.get(postingSysId)) {
+            return false;
+        }
+        gr.setValue('u_short_description', shortDesc);
+        return !!gr.update();
+    },
+
+    _capIds: function(postingIds, maxCount) {
+        if (!postingIds || !postingIds.length) {
+            return [];
+        }
+        return postingIds.slice(0, maxCount);
+    },
+
+    _getPostings: function(postingIds, maxCount, force) {
+        var postings = [];
+        var gr = new GlideRecord(this.TABLE_NAME);
+        if (postingIds && postingIds.length) {
+            gr.addQuery('sys_id', 'IN', postingIds.join(','));
+        } else {
+            gr.addQuery('u_status', 'open');
+        }
+        if (!force) {
+            gr.addNullQuery('u_short_description');
+        }
+        gr.orderBy('u_title');
+        gr.setLimit(maxCount);
+        gr.query();
+
+        while (gr.next()) {
+            var desc = gr.getValue('u_description') || '';
+            var skills = gr.getValue('u_required_skills') || '';
+            if (!desc && !skills) continue;
+
+            postings.push({
+                posting_id: gr.getUniqueValue(),
+                u_title: gr.getValue('u_title') || '',
+                u_description: desc,
+                u_required_skills: skills
+            });
+        }
+        return postings;
+    },
+
+    _postJson: function(endpoint, payload, apiKey) {
+        try {
+            var request = new sn_ws.RESTMessageV2();
+            request.setHttpMethod('post');
+            request.setEndpoint(endpoint);
+            request.setRequestHeader('Content-Type', 'application/json');
+            request.setRequestHeader('Authorization', 'Bearer ' + apiKey);
+            request.setRequestBody(JSON.stringify(payload));
+            var response = request.execute();
+            var status = response.getStatusCode();
+            var body = response.getBody();
+            gs.info('ReasonCreatorService HTTP status: ' + status);
+            if (status !== 200) {
+                gs.error('ReasonCreatorService non-200 body: ' + body);
+                return { body: '', error: 'short_description_generation_failed' };
+            }
+            return { body: body, error: '' };
+        } catch (e) {
+            gs.error('ReasonCreatorService _postJson exception: ' + e.message);
+            return { body: '', error: 'short_description_generation_failed' };
+        }
+    },
+
+    _truncate: function(value, max) {
+        if (!value) {
+            return '';
+        }
+        if (value.length <= max) {
+            return value;
+        }
+        return value.substring(0, max) + '...';
+    },
+
+    _stripFences: function(content) {
+        if (!content) {
+            return '';
+        }
+        var text = content.replace(/^\s+|\s+$/g, '');
+        if (text.indexOf('```') === 0) {
+            text = text.replace(/^```[a-zA-Z]*/, '');
+            text = text.replace(/```$/, '');
+        }
+        return text.replace(/^\s+|\s+$/g, '');
+    },
+
+    type: 'ReasonCreatorService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 14:26:51</sys_created_on>
+        <sys_id>a23bc355878117103d6bcbf5cebb35a9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ReasonCreatorService</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sys_script_include_a23bc355878117103d6bcbf5cebb35a9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 14:26:51</sys_updated_on>
+    </sys_script_include>
+</record_update>
