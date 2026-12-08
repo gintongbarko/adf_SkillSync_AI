@@ -121,9 +121,10 @@ application.setValue('decided_at', new GlideDateTime().getValue());
                 decided_at: application.getValue('decided_at'),
                 created_on: application.getValue('sys_created_on'),
                 headline: profile ? profile.getValue('u_headline') : '',
-                education: profile ? profile.getValue('u_education') : '',
-                experience_years: profile ? profile.getValue('u_experience_years') : '',
-                projects: profile ? profile.getValue('u_projects') : '',
+				parsed_resume: profile ? profile.getValue('u_parsed_resume') : '',
+                // education: profile ? profile.getValue('u_education') : '',
+                // experience_years: profile ? profile.getValue('u_experience_years') : '',
+                // projects: profile ? profile.getValue('u_projects') : '',
                 resume_attachment_id: this._getResumeAttachmentId(profileId, profile)
             },
             code: '',
@@ -151,6 +152,7 @@ application.setValue('decided_at', new GlideDateTime().getValue());
             student_name: this._getUserName(studentId),
             student_email: this._getUserEmail(studentId),
             status: gr.getValue('status'),
+			parsed_resume: profile ? profile.getValue('u_parsed_resume') : '',
             created_on: gr.getValue('sys_created_on'),
             resume_attachment_id: this._getResumeAttachmentId(profileId, profile)
         };
@@ -244,13 +246,13 @@ application.setValue('decided_at', new GlideDateTime().getValue());
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 11:03:06</sys_created_on>
         <sys_id>c6df761c874d17903d6bcbf5cebb3597</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>4</sys_mod_count>
         <sys_name>InternshipReviewService</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_script_include_c6df761c874d17903d6bcbf5cebb3597</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 13:46:22</sys_updated_on>
+        <sys_updated_on>2026-12-08 13:44:36</sys_updated_on>
     </sys_script_include>
 </record_update>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl">
     <sys_security_acl action="INSERT_OR_UPDATE">
-        <active>true</active>
+        <active>false</active>
         <admin_overrides>true</admin_overrides>
         <advanced>true</advanced>
         <applies_to/>
@@ -20,14 +20,14 @@ answer = isAdmin || isRecruiter || (ownerId != '' && ownerId == gs.getUserID());
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-25 00:00:00</sys_created_on>
         <sys_id>e1000020000000000000000000000005</sys_id>
-        <sys_mod_count>0</sys_mod_count>
-        <sys_name>x_2311790_skills_0_student_profile.u_parse_error.x_2311790_skills_0.admin</sys_name>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>x_2311790_skills_0_student_profile</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_security_acl_e1000020000000000000000000000005</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-25 00:00:00</sys_updated_on>
+        <sys_updated_on>2026-12-08 13:55:23</sys_updated_on>
         <type display_value="record">record</type>
     </sys_security_acl>
 </record_update>

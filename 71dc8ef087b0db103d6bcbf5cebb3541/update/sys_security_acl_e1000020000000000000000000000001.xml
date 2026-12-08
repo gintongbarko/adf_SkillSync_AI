@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl">
     <sys_security_acl action="INSERT_OR_UPDATE">
-        <active>true</active>
+        <active>false</active>
         <admin_overrides>true</admin_overrides>
         <advanced>true</advanced>
         <applies_to/>
         <condition/>
         <controlled_by_refs/>
         <decision_type>allow</decision_type>
-        <description>Step 5 field ACL: owner, recruiter, or admin may read embedding.</description>
+        <description>Allow read for records in x_2311790_skills_0_student_profile, for users with roles (x_2311790_skills_0.admin, x_2311790_skills_0.recruiter, x_2311790_skills_0.student, x_2311790_skills_0.student_profile_user, x_2311790_skills_0.org_head), and if the ACL script returns true.</description>
         <local_or_existing>Existing</local_or_existing>
         <name>x_2311790_skills_0_student_profile</name>
         <operation display_value="read">read</operation>
         <script><![CDATA[var isAdmin = gs.hasRole('x_2311790_skills_0.admin') || gs.hasRole('admin');
-var isRecruiter = gs.hasRole('x_2311790_skills_0.recruiter');
+var isRecruiter = gs.hasRole('x_2311790_skills_0.org_head');
 var ownerId = current.getValue('u_user') || '';
 answer = isAdmin || isRecruiter || (ownerId != '' && ownerId == gs.getUserID());]]></script>
         <security_attribute/>
@@ -20,14 +20,14 @@ answer = isAdmin || isRecruiter || (ownerId != '' && ownerId == gs.getUserID());
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-25 00:00:00</sys_created_on>
         <sys_id>e1000020000000000000000000000001</sys_id>
-        <sys_mod_count>0</sys_mod_count>
-        <sys_name>x_2311790_skills_0_student_profile.embedding.x_2311790_skills_0.admin</sys_name>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>x_2311790_skills_0_student_profile</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sys_security_acl_e1000020000000000000000000000001</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-25 00:00:00</sys_updated_on>
+        <sys_updated_on>2026-12-08 13:50:35</sys_updated_on>
         <type display_value="record">record</type>
     </sys_security_acl>
 </record_update>

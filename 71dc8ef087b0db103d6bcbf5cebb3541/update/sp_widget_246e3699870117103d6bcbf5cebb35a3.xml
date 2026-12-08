@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, $interval, $http, $sce, $window, $document) {    var c = this;
+    c.busy = {};
+    c.loading = false;
+
+    c.refresh = function(showSpinner) {
+        if (showSpinner !== false) {
+            c.loading = true;
+        }
+
+        c.server.get({ action: 'refresh' }).then(function(response) {
+            if (response && response.data) {
+                c.data.applications = response.data.applications || [];
+                c.data.error = response.data.error || '';
+            }
+            c.loading = false;
+        }, function() {
+            c.loading = false;
+        });
+    };
+
+    c.decide = function(app, decision) {
+        if (!app || !app.application_id || c.busy[app.application_id]) {
+            return;
+        }
+
+        c.busy[app.application_id] = true;
+        c.data.error = '';
+        c.data.message = '';
+
+        c.server.get({ action: decision, application_id: app.application_id }).then(function(response) {
+            delete c.busy[app.application_id];
+            var result = response && response.data ? response.data : {};
+
+            if (result.applications) {
+                c.data.applications = result.applications;
+            }
+            c.data.error = result.error || '';
+            c.data.message = result.message || '';
+        }, function() {
+            delete c.busy[app.application_id];
+            c.data.error = 'Request failed. Please try again.';
+        });
+    };
+
+    // Refresh silently every 15 seconds
+    var timer = $interval(function() {
+        if (!Object.keys(c.busy).length) {
+            c.refresh(false);
+        }
+    }, 15000);
+
+    $scope.$on('$destroy', function() {
+        $interval.cancel(timer);
+    });
+
+	    var objectUrl = null;
+
+    c.closeResume = function() {
+        if (objectUrl) {
+            $window.URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+        }
+        c.preview = null;
+    };
+
+    c.showResume = function(app) {
+        c.closeResume();
+        var preview = c.preview = { name: app.student_name, loading: true };
+
+        $http.get('/api/now/attachment/' + app.resume_attachment_id + '/file', {
+            responseType: 'arraybuffer',
+            headers: { 'Accept': '*/*' }
+        }).then(function(response) {
+            if (c.preview !== preview) return; // closed or switched
+            preview.loading = false;
+            var blob = new $window.Blob([response.data], { type: 'application/pdf' });
+            objectUrl = $window.URL.createObjectURL(blob);
+            preview.url = $sce.trustAsResourceUrl(objectUrl);
+        }, function(response) {
+            if (c.preview !== preview) return;
+            preview.loading = false;
+            preview.error = 'Could not load resume (HTTP ' + response.status + ').';
+        });
+    };
+
+    $scope.$on('$destroy', c.closeResume);
+	
+	function onKey(event) {
+        if (event.keyCode === 27 && c.preview) {
+            $scope.$apply(c.closeResume);
+        }
+    }
+    $document.on('keydown', onKey);
+    $scope.$on('$destroy', function() {
+        $document.off('keydown', onKey);
+    });
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Copy of Application Review with Summary</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>x_2311790_skills_0.admin,x_2311790_skills_0.org_head</roles>
+        <script><![CDATA[(function() {
+    var response = {
+        manager_login: gs.getUserName(),
+        applications: [],
+        error: '',
+        message: ''
+    };
+
+    var service = new InternshipReviewService();
+    var action = input && input.action ? input.action : '';
+
+    // Handle Accept/Reject
+    if (action === 'accept' || action === 'reject') {
+        var result = action === 'accept' ?
+            service.accept(input.application_id) :
+            service.reject(input.application_id);
+            
+        if (!result.ok) {
+            response.error = result.message || result.code;
+        } else {
+            response.message = result.message;
+        }
+    }
+
+    // Fetch the queue
+    var queue = service.getManagerQueue();
+    if (!queue.ok) {
+        response.error = response.error || queue.message || queue.code;
+    } else {
+        response.applications = decorate(queue.applications);
+    }
+
+	for (var key in response) {
+		data[key] = response[key];
+	}
+
+    function decorate(list) {
+        var decorated = [];
+        var i;
+        for (i = 0; i < list.length; i++) {
+            var app = list[i];
+            
+            var label = 'Pending';
+            var cssClass = 'ss-badge--warning'; // Yellow
+            
+            if (app.status === 'accepted') {
+                label = 'Accepted';
+                cssClass = 'ss-badge--success'; // Green
+            } else if (app.status === 'rejected') {
+                label = 'Rejected';
+                cssClass = 'ss-badge--danger'; // Red
+            }
+
+            decorated.push({
+                application_id: app.application_id,
+                posting_title: app.posting_title,
+                student_name: app.student_name,
+                student_email: app.student_email,
+                status: app.status,
+                status_label: label,
+                status_class: cssClass,
+				parsed_resume: app.parsed_resume || '',
+                created_on: app.created_on,
+                resume_attachment_id: app.resume_attachment_id || '',
+                resume_url: app.resume_attachment_id ?
+                    '/sys_attachment.do?sys_id=' + app.resume_attachment_id : ''
+            });
+        }
+        return decorated;
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-08 13:30:27</sys_created_on>
+        <sys_id>246e3699870117103d6bcbf5cebb35a3</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Copy of Application Review with Summary</sys_name>
+        <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
+        <sys_update_name>sp_widget_246e3699870117103d6bcbf5cebb35a3</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-08 14:01:36</sys_updated_on>
+        <template><![CDATA[<div class="ss-app">
+  <div class="ss-card">
+    <div class="ss-card__header">
+      Applications to Review
+      <span class="ss-small" ng-if="c.loading">Refreshing...</span>
+    </div>
+
+    <div class="ss-card__body ss-stack">
+      <div class="ss-banner ss-banner--success" ng-if="c.data.message" role="status">
+        <div class="ss-banner__body">{{ c.data.message }}</div>
+      </div>
+
+      <div class="ss-banner ss-banner--danger" ng-if="c.data.error" role="alert">
+        <div class="ss-banner__body">{{ c.data.error }}</div>
+      </div>
+
+      <div class="ss-empty" ng-if="!c.data.error && !c.data.applications.length">
+        <div class="ss-empty__title">Nothing to review</div>
+        <div class="ss-empty__text">New applications on your postings will appear here.</div>
+      </div>
+
+      <div class="ss-table-wrap" ng-if="c.data.applications.length">
+        <table class="ss-table ss-table--striped">
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Posting</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Summary</th>
+              <th>Resume</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="app in c.data.applications track by app.application_id">
+              <td>{{ app.student_name || 'Unknown applicant' }}</td>
+              <td>{{ app.posting_title }}</td>
+              <td>
+                <span class="ss-badge" ng-class="app.status_class">{{ app.status_label }}</span>
+              </td>
+              <td class="ss-text--sm">{{ app.created_on }}</td>
+              <td class="ss-text--sm" style="max-width: 280px; vertical-align: top;">
+                <div ng-if="app.parsed_resume">
+                  <span>{{ app._expanded ? app.parsed_resume : (app.parsed_resume | limitTo:140) }}{{ !app._expanded && app.parsed_resume.length > 140 ? '...' : '' }}</span>
+                  <a href="javascript:void(0)"
+                     ng-if="app.parsed_resume.length > 140"
+                     ng-click="app._expanded = !app._expanded"
+                     style="display: inline-block; margin-left: 4px; font-weight: 600;">
+                    {{ app._expanded ? 'Show less' : 'Show more' }}
+                  </a>
+                </div>
+                <span class="ss-muted" ng-if="!app.parsed_resume">No summary</span>
+              </td>
+              <td>
+                <button type="button" class="ss-btn ss-btn--ghost ss-btn--sm"
+                        ng-if="app.resume_attachment_id"
+                        ng-click="c.showResume(app)">View Resume</button>
+                <span class="ss-muted" ng-if="!app.resume_attachment_id">No resume</span>
+              </td>
+              <td>
+                <div class="ss-row" ng-if="app.status === 'pending'">
+                  <button type="button" class="ss-btn ss-btn--primary ss-btn--sm"
+                          ng-disabled="c.busy[app.application_id]"
+                          ng-click="c.decide(app, 'accept')">Accept</button>
+                  <button type="button" class="ss-btn ss-btn--danger ss-btn--sm"
+                          ng-disabled="c.busy[app.application_id]"
+                          ng-click="c.decide(app, 'reject')">Reject</button>
+                </div>
+                <span class="ss-muted" ng-if="app.status !== 'pending'">Decision made</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+        <!-- Resume modal -->
+    <div ng-if="c.preview"
+         ng-click="c.closeResume()"
+         style="position:fixed; top:0; right:0; bottom:0; left:0; z-index:2000; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px;">
+
+      <div class="ss-card" role="dialog" aria-modal="true" aria-label="Resume preview"
+           ng-click="$event.stopPropagation()"
+           style="width:100%; max-width:900px; height:90vh; display:flex; flex-direction:column; background:#fff; margin:0;">
+
+        <div class="ss-card__header" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Resume: {{ c.preview.name }}</span>
+          <button type="button" class="ss-btn ss-btn--ghost ss-btn--sm"
+                  ng-click="c.closeResume()">Close</button>
+        </div>
+
+        <div class="ss-card__body" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+          <div class="ss-small" ng-if="c.preview.loading">Loading resume...</div>
+
+          <div class="ss-banner ss-banner--danger" ng-if="c.preview.error" role="alert">
+            <div class="ss-banner__body">{{ c.preview.error }}</div>
+          </div>
+
+          <iframe ng-if="c.preview.url" ng-src="{{ c.preview.url }}" title="Resume preview"
+                  style="flex:1; width:100%; border:0;"></iframe>
+        </div>
+    </div>
+  </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>
