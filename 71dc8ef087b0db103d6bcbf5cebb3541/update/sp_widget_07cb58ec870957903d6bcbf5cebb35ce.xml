@@ -93,14 +93,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 17:46:25</sys_created_on>
         <sys_id>07cb58ec870957903d6bcbf5cebb35ce</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name>Internship View</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_07cb58ec870957903d6bcbf5cebb35ce</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 17:46:25</sys_updated_on>
+        <sys_updated_on>2026-12-08 14:52:18</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-page ss-page--md ss-stack">
     <a href="javascript:history.back()" class="ss-small">&larr; Back</a>
@@ -112,7 +112,11 @@
       <div class="ss-card__body ss-stack ss-stack--lg">
         <div>
           <h1 class="ss-h2">{{ c.data.job.title }}</h1>
-          <div class="ss-small ss-mt-1">Posted by {{ c.data.job.posted_by }} on {{ c.data.job.posted_on }}</div>
+          <div class="ss-small ss-muted ss-mt-1" ng-if="c.data.job.posted_by || c.data.job.posted_on">
+            <span ng-if="c.data.job.posted_by">Posted by: {{ c.data.job.posted_by }}</span>
+            <span ng-if="c.data.job.posted_by && c.data.job.posted_on"> · </span>
+            <span ng-if="c.data.job.posted_on">Posted on: {{ c.data.job.posted_on }}</span>
+          </div>
         </div>
 
         <div class="ss-flex ss-flex-wrap ss-gap-5" ng-if="c.data.job.facts.length">
@@ -139,11 +143,13 @@
       </div>
 
       <div class="ss-card__footer">
-        <button type="button" class="ss-btn ss-btn--primary" ng-if="!c.data.job.applied"
+        <button type="button" class="ss-btn ss-btn--primary ss-btn--lg ss-btn--block" ng-if="!c.data.job.applied"
                 ng-disabled="c.busy" ng-click="c.apply()">
-          {{ c.busy ? 'Applying...' : 'Apply for this Internship' }}
+          {{ c.busy ? 'Applying...' : 'Apply Now →' }}
         </button>
-        <span class="ss-badge ss-badge--success" ng-if="c.data.job.applied">Applied</span>
+        <div class="ss-banner ss-banner--success" ng-if="c.data.job.applied" role="status">
+          ✓ You've applied for this internship
+        </div>
       </div>
     </div>
   </div>

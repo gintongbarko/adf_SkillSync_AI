@@ -15,10 +15,8 @@
         <has_preview>false</has_preview>
         <id>org_internship_view</id>
         <internal>false</internal>
-        <link><![CDATA[function() {
-}
-]]></link>
-        <name>Org Internship View</name>
+        <link/>
+        <name>no internship posting</name>
         <option_schema/>
         <public>false</public>
         <roles/>
@@ -54,6 +52,25 @@
         data.error = 'Could not load internship details.';
         gs.error('[Org Internship View] ' + e.message);
     }
+	
+	  if (input && input.action === 'apply') {
+
+    if (!postingId) {
+        data.error = 'Invalid internship selected.';
+        return;
+    }
+
+    var service = new InternshipApplicationService();
+    var result = service.submit(postingId);
+
+    if (result.ok) {
+        data.message = result.message || 'Application submitted successfully!';
+    } else {
+        data.error = result.message || 'Could not submit application.';
+    }
+    
+    return; 
+  }
 })();
 ]]></script>
         <servicenow>false</servicenow>
@@ -61,14 +78,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-06 14:41:42</sys_created_on>
         <sys_id>70358bf32d0a41559621c8f1d702a618</sys_id>
-        <sys_mod_count>0</sys_mod_count>
-        <sys_name>Org Internship View</sys_name>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>no internship posting</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_70358bf32d0a41559621c8f1d702a618</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-06 14:41:42</sys_updated_on>
+        <sys_updated_on>2026-12-08 15:07:00</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-page ss-page--md ss-stack">
 
@@ -102,13 +119,21 @@
           <h4 class="ss-h4">Required Skills</h4>
           <p>{{ c.data.posting.required_skills }}</p>
         </div>
-
-        <div class="ss-small ss-muted">
-          <span ng-if="c.data.posting.created_by">Posted by {{ c.data.posting.created_by }}</span>
-          <span ng-if="c.data.posting.created_on"> &middot; {{ c.data.posting.created_on }}</span>
-        </div>
-
+      <div ng-if="c.data.error" style="color: #d9534f; background: #fdf7f7; padding: 10px; border-radius: 4px; margin-bottom: 16px;">
+        {{ c.data.error }}
       </div>
+      <div ng-if="c.data.message" style="color: #5cb85c; background: #f4fbf4; padding: 10px; border-radius: 4px; margin-bottom: 16px;">
+        {{ c.data.message }}
+      </div>
+        
+      </div>
+              <button class="btn btn-primary" 
+        ng-click="c.apply(c.detail)" 
+        ng-disabled="c.busy[c.detail.sys_id] || c.loading">
+        <span ng-if="!c.busy[c.detail.sys_id] && !c.loading">Apply to this Internship</span>
+        <span ng-if="c.busy[c.detail.sys_id] || c.loading">Applying...</span>
+      </button>
+
     </div>
 
   </div>

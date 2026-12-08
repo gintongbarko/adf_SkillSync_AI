@@ -74,10 +74,11 @@
     </div>
 
     <div class="ss-card" ng-if="!c.data.error && c.data.profile">
-      <div class="ss-card__body ss-flex ss-flex-wrap ss-justify-between ss-items-start ss-gap-4">
-        <div>
+      <div class="ss-card__body ss-flex ss-items-center ss-gap-4">
+        <span class="ss-avatar ss-avatar--lg">{{ c.data.profile.name.charAt(0) }}</span>
+        <div class="ss-flex-1">
           <h2 class="ss-h2">{{ c.data.profile.name }}</h2>
-          <div class="ss-small ss-mt-2" ng-if="c.data.profile.email">
+          <div class="ss-small ss-muted ss-mt-1" ng-if="c.data.profile.email">
             Contact: <a ng-href="mailto:{{ c.data.profile.email }}">{{ c.data.profile.email }}</a>
           </div>
         </div>
@@ -90,10 +91,9 @@
     <div class="ss-stack ss-stack--sm" ng-if="!c.data.error && c.data.profile">
       <h3 class="ss-h3">Open Internships ({{ c.data.internships.length }})</h3>
 
-      <div class="ss-card" ng-if="!c.data.internships.length">
-        <div class="ss-card__body ss-muted ss-text-center">
-          This organization has no open internships right now.
-        </div>
+      <div class="ss-empty ss-text-center" ng-if="!c.data.internships.length">
+        <div class="ss-empty__title">No open internships</div>
+        <div class="ss-empty__text">This organization has no open internships right now.</div>
       </div>
 
       <div class="ss-card" ng-repeat="job in c.data.internships track by job.sys_id">
@@ -105,15 +105,10 @@
               <span class="ss-badge" ng-if="job.allowance">{{ job.allowance }}</span>
             </div>
           </div>
-
-          <p class="ss-small ss-mt-2" ng-if="job.short_description">{{ job.short_description }}</p>
-
-    		<div style="display:flex; justify-content:flex-end; margin-top:12px;">
-  <a ng-href="?id=internship_view&posting_id={{ job.sys_id }}"
-     style="display:inline-block; padding:8px 14px; border-radius:6px; background:#2563eb; color:#fff; font-weight:600; text-decoration:none;">
-    View Internship &rarr;
-  </a>
-</div>
+          <p class="ss-small ss-muted ss-mt-2" ng-if="job.short_description">{{ job.short_description }}</p>
+        </div>
+        <div class="ss-card__footer ss-flex ss-justify-end">
+          <a class="ss-btn ss-btn--primary ss-btn--sm" ng-href="?id=internship_view&posting_id={{ job.sys_id }}">View Internship →</a>
         </div>
       </div>
     </div>

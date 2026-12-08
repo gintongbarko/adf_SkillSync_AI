@@ -66,25 +66,26 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-05 15:49:58</sys_created_on>
         <sys_id>5c71886c874557903d6bcbf5cebb353e</sys_id>
-        <sys_mod_count>2</sys_mod_count>
+        <sys_mod_count>4</sys_mod_count>
         <sys_name>Querying Nearby Org Heads</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_5c71886c874557903d6bcbf5cebb353e</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 17:34:35</sys_updated_on>
+        <sys_updated_on>2026-12-08 14:50:09</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
-  <div class="ss-stack" style="max-width: 800px; margin: 24px auto; padding: 0 16px;">
+  <div class="ss-page ss-page--md ss-stack">
 
-    <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px;">
-      <div>
-        <h2 class="ss-h2" style="margin: 0;">Organizations Nearby </h2>
+    <h2 class="ss-h2">Organizations Nearby</h2>
+
+    <div class="ss-card">
+      <div class="ss-card__header">
+        <h3 class="ss-h4">Search Radius</h3>
       </div>
-
-      <div style="min-width: 240px; flex: 0 1 280px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <label class="ss-label" for="radiusSlider" style="margin: 0;">Search Radius</label>
+      <div class="ss-card__body ss-stack ss-stack--sm">
+        <div class="ss-flex ss-justify-between ss-items-center">
+          <label class="ss-label" for="radiusSlider">Radius</label>
           <span class="ss-badge">{{ c.radius }} km</span>
         </div>
 
@@ -95,11 +96,11 @@
                step="1"
                ng-model="c.radius"
                ng-change="c.onRadiusChange()"
-               style="width: 100%; cursor: pointer;" />
+               class="ss-w-full" />
 
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px;">
+        <div class="ss-flex ss-justify-between ss-items-center ss-gap-2">
           <span class="ss-small ss-muted">{{ c.minRadius }} km</span>
-          <div style="display: flex; gap: 4px;">
+          <div class="ss-flex ss-gap-2">
             <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm" ng-click="c.setRadiusPreset(3)">3 km</button>
             <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm" ng-click="c.setRadiusPreset(10)">10 km</button>
             <button type="button" class="ss-btn ss-btn--secondary ss-btn--sm" ng-click="c.setRadiusPreset(25)">25 km</button>
@@ -113,27 +114,30 @@
       <div class="ss-banner__body">Set your location first in <strong>Location &amp; Discovery</strong> to see nearby organizations.</div>
     </div>
 
-    <div class="ss-card" ng-if="c.loading">
-      <div class="ss-card__body ss-muted" style="text-align: center;">Finding nearby organizations within {{ c.radius }} km...</div>
+    <div class="ss-empty ss-text-center" ng-if="c.loading">
+      <div class="ss-spinner ss-spinner--lg ss-mb-3"></div>
+      <div class="ss-empty__title">Searching</div>
+      <div class="ss-empty__text">Finding nearby organizations within {{ c.radius }} km…</div>
     </div>
 
-    <div class="ss-card" ng-if="!c.loading && !c.error && !c.people.length">
-      <div class="ss-card__body ss-muted" style="text-align: center;">No nearby organizations found within {{ c.radius }} km.</div>
+    <div class="ss-empty ss-text-center" ng-if="!c.loading && !c.error && !c.people.length">
+      <div class="ss-empty__title">No nearby organizations found</div>
+      <div class="ss-empty__text">Try increasing the search radius beyond {{ c.radius }} km.</div>
     </div>
 
     <div class="ss-card" ng-if="!c.loading" ng-repeat="p in c.people track by p.user_id">
-      <div class="ss-card__body" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-        <div>
-          <h3 class="ss-h4" style="margin: 0;">
-            <a ng-href="?id=org_head_profile&user_id={{ p.user_id }}" style="text-decoration: none;">{{ p.name }}</a>
+      <div class="ss-card__body ss-flex ss-items-center ss-gap-3">
+        <span class="ss-avatar">{{ p.name.charAt(0) }}</span>
+        <div class="ss-flex-1">
+          <h3 class="ss-h4">
+            <a ng-href="?id=org_head_profile&user_id={{ p.user_id }}">{{ p.name }}</a>
           </h3>
-          <div class="ss-small ss-muted" style="margin-top: 4px;">
-            {{ p.role }}<span ng-if="p.location_label"> · {{ p.location_label }}</span>
-            <span> · {{ p.open_internships_count }} open internship{{ p.open_internships_count === 1 ? '' : 's' }}</span>
+          <div class="ss-small ss-muted ss-mt-1">
+            <span ng-if="p.location_label">{{ p.location_label }}</span>
           </div>
         </div>
-
-        <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="ss-flex ss-items-center ss-gap-2">
+          <span class="ss-badge ss-badge--info">{{ p.open_internships_count }} open</span>
           <span class="ss-badge">{{ p.distance_km }} km</span>
           <a class="ss-btn ss-btn--secondary ss-btn--sm"
              ng-href="?id=org_head_profile&user_id={{ p.user_id }}">
