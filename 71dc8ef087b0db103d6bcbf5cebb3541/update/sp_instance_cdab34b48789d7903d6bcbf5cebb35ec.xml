@@ -32,7 +32,7 @@
         <roles/>
         <short_description/>
         <size>md</size>
-        <sp_column display_value="10">01ab34b48789d7903d6bcbf5cebb35e7</sp_column>
+        <sp_column display_value="1">01ab34b48789d7903d6bcbf5cebb35e7</sp_column>
         <sp_widget display_value="SkillSync Header">d9bfed7787f813903d6bcbf5cebb356c</sp_widget>
         <sys_class_name>sp_instance</sys_class_name>
         <sys_created_by>admin</sys_created_by>

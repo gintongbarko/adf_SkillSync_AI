@@ -3,8 +3,34 @@
         <category>custom</category>
         <client_script><![CDATA[api.controller = function() {
   var c = this;
-};
-]]></client_script>
+  c.busy = false;
+
+  c.apply = function() {
+    if (c.busy || !c.data.posting) {
+      return;
+    }
+
+    c.busy = true;
+    c.data.error = '';
+    c.data.message = '';
+
+    c.server.get({
+      action: 'apply',
+      posting_id: c.data.posting.sys_id
+    }).then(function(response) {
+      c.busy = false;
+      var result = (response && response.data) ? response.data : {};
+      if (result.posting) {
+        c.data.posting = result.posting;
+      }
+      c.data.error = result.error || '';
+      c.data.message = result.message || '';
+    }, function() {
+      c.busy = false;
+      c.data.error = 'Request failed. Please try again.';
+    });
+  };
+};]]></client_script>
         <controller_as>c</controller_as>
         <css/>
         <data_table>sp_instance</data_table>
@@ -16,61 +42,64 @@
         <id>org_internship_view</id>
         <internal>false</internal>
         <link/>
-        <name>no internship posting</name>
+        <name>Internship View Widget</name>
         <option_schema/>
         <public>false</public>
         <roles/>
         <script><![CDATA[(function() {
     data.posting = null;
     data.error = '';
-    
-    var postingId = $sp.getParameter('posting_id') || '';
+    data.message = '';
+
+    var postingId = String((input && input.posting_id) || $sp.getParameter('posting_id') || '');
     if (!postingId) {
         data.error = 'No internship posting specified.';
         return;
     }
-    
+
+    var service = new InternshipApplicationService();
+
+    if (input && input.action === 'apply') {
+        var result = service.submit(postingId);
+
+        if (result.ok) {
+            data.message = result.message || 'Application submitted successfully!';
+        } else {
+            data.error = result.message || result.code || 'Could not submit application.';
+        }
+    }
+
     try {
         var gr = new GlideRecord('x_2311790_skills_0_internship_posting');
         if (gr.get(postingId)) {
+            var rawSkills = gr.getValue('u_required_skills') || '';
+            var skills = rawSkills.split(/\r?\n/).map(function(s) {
+                return s.replace(/^\s*[\u2022*\-]\s*/, '').trim();
+            }).filter(function(s) {
+                return s.length > 0;
+            });
+
             data.posting = {
                 sys_id: gr.getUniqueValue(),
                 title: gr.getValue('u_title') || '',
                 short_description: gr.getValue('u_short_description') || '',
                 description: gr.getValue('u_description') || '',
-                required_skills: gr.getValue('u_required_skills') || '',
+                required_skills: rawSkills,
+                required_skills_list: skills,
                 work_setup: gr.getValue('u_work_setup') || '',
                 allowance: gr.getValue('u_allowance') || '',
                 status: gr.getValue('u_status') || '',
                 created_by: gr.getDisplayValue('sys_created_by') || '',
-                created_on: gr.getDisplayValue('sys_created_on') || ''
+                created_on: gr.getDisplayValue('sys_created_on') || '',
+                applied: service.checkDuplicate(postingId, gs.getUserID())
             };
         } else {
-            data.error = 'Internship posting not found.';
+            data.error = data.error || 'Internship posting not found.';
         }
     } catch (e) {
-        data.error = 'Could not load internship details.';
+        data.error = data.error || 'Could not load internship details.';
         gs.error('[Org Internship View] ' + e.message);
     }
-	
-	  if (input && input.action === 'apply') {
-
-    if (!postingId) {
-        data.error = 'Invalid internship selected.';
-        return;
-    }
-
-    var service = new InternshipApplicationService();
-    var result = service.submit(postingId);
-
-    if (result.ok) {
-        data.message = result.message || 'Application submitted successfully!';
-    } else {
-        data.error = result.message || 'Could not submit application.';
-    }
-    
-    return; 
-  }
 })();
 ]]></script>
         <servicenow>false</servicenow>
@@ -78,14 +107,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-12-06 14:41:42</sys_created_on>
         <sys_id>70358bf32d0a41559621c8f1d702a618</sys_id>
-        <sys_mod_count>5</sys_mod_count>
-        <sys_name>no internship posting</sys_name>
+        <sys_mod_count>9</sys_mod_count>
+        <sys_name>Internship View Widget</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_70358bf32d0a41559621c8f1d702a618</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-08 15:07:00</sys_updated_on>
+        <sys_updated_on>2026-12-08 15:54:29</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-page ss-page--md ss-stack">
 
@@ -93,12 +122,8 @@
       <a href="javascript:history.back()" class="ss-small">&larr; Back</a>
     </div>
 
-    <div class="ss-banner ss-banner--danger" role="alert" ng-if="c.data.error">
-      <div class="ss-banner__body">{{ c.data.error }}</div>
-    </div>
-
-    <div class="ss-card" ng-if="!c.data.error && c.data.posting">
-      <div class="ss-card__body ss-stack">
+    <div class="ss-card" ng-if="c.data.posting || c.data.error">
+      <div class="ss-card__body ss-stack" ng-if="c.data.posting">
 
         <h2 class="ss-h2">{{ c.data.posting.title }}</h2>
 
@@ -115,29 +140,39 @@
           <p>{{ c.data.posting.description }}</p>
         </div>
 
-        <div ng-if="c.data.posting.required_skills">
+        <div ng-if="c.data.posting.required_skills_list.length">
           <h4 class="ss-h4">Required Skills</h4>
-          <p>{{ c.data.posting.required_skills }}</p>
+          <ul style="margin: 0; padding-left: 20px;">
+            <li ng-repeat="skill in c.data.posting.required_skills_list track by $index">{{ skill }}</li>
+          </ul>
         </div>
-      <div ng-if="c.data.error" style="color: #d9534f; background: #fdf7f7; padding: 10px; border-radius: 4px; margin-bottom: 16px;">
-        {{ c.data.error }}
+
       </div>
-      <div ng-if="c.data.message" style="color: #5cb85c; background: #f4fbf4; padding: 10px; border-radius: 4px; margin-bottom: 16px;">
-        {{ c.data.message }}
+
+      <div style="padding: 0 24px 24px;">
+        <div ng-if="c.data.error" style="color: #d9534f; background: #fdf7f7; padding: 10px; border-radius: 4px; margin: 0 0 12px;">
+          {{ c.data.error }}
+        </div>
+        <div ng-if="c.data.message" style="color: #5cb85c; background: #f4fbf4; padding: 10px; border-radius: 4px; margin: 0 0 12px;">
+          {{ c.data.message }}
+        </div>
+
+        <button class="btn btn-primary"
+          type="button"
+          ng-if="c.data.posting && !c.data.posting.applied"
+          ng-click="c.apply()"
+          ng-disabled="c.busy">
+          <span ng-if="!c.busy">Apply to this Internship</span>
+          <span ng-if="c.busy">Applying...</span>
+        </button>
+        <div class="alert alert-success" ng-if="c.data.posting.applied">
+          You have applied for this internship.
+        </div>
       </div>
-        
-      </div>
-              <button class="btn btn-primary" 
-        ng-click="c.apply(c.detail)" 
-        ng-disabled="c.busy[c.detail.sys_id] || c.loading">
-        <span ng-if="!c.busy[c.detail.sys_id] && !c.loading">Apply to this Internship</span>
-        <span ng-if="c.busy[c.detail.sys_id] || c.loading">Applying...</span>
-      </button>
 
     </div>
 
   </div>
-</div>
-]]></template>
+</div>]]></template>
     </sp_widget>
 </record_update>

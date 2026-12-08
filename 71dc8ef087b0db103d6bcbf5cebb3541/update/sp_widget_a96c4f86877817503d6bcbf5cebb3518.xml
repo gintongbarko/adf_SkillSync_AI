@@ -124,119 +124,7 @@
         <has_preview>false</has_preview>
         <id>student_resume_upload</id>
         <internal>false</internal>
-        <link><![CDATA[api.controller = function($scope, $http, $interval, $rootScope, spUtil) {
-  var c = this;
-  var MAX_MB = 10;
-  var MAX_BYTES = MAX_MB * 1024 * 1024;
-  var POLL_MS = 3000;
-  var MAX_POLLS = 20;
-
-  var fileInput = null;
-  var pollTimer = null;
-  var pollCount = 0;
-
-  c.selectedFile = null;
-  c.isUploading = false;
-  c.uiError = '';
-
-  function stopPolling() {
-    if (pollTimer) {
-      $interval.cancel(pollTimer);
-      pollTimer = null;
-    }
-  }
-
-  function startPolling() {
-    stopPolling();
-    pollCount = 0;
-
-    pollTimer = $interval(function() {
-      pollCount++;
-      c.server.get({ action: 'check_status' }).then(function(res) {
-        var status = res.data.parse_status;
-        var msg = res.data.status_message;
-
-        c.data.parse_status = status;
-        c.data.status_message = msg;
-
-        if (status === 'parsed') {
-          stopPolling();
-          spUtil.addInfoMessage('Resume parsed successfully!');
-          $rootScope.$broadcast('skillsync.profile.updated');
-        } else if (status === 'failed' || pollCount >= MAX_POLLS) {
-          stopPolling();
-          if (status === 'failed') spUtil.addErrorMessage(msg || 'Resume parsing failed.');
-        }
-      });
-    }, POLL_MS);
-  }
-
-  function validateFile(file) {
-    if (!file) return '';
-    if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) return 'Only PDF files are supported.';
-    if (file.size > MAX_BYTES) return 'File must be under ' + MAX_MB + ' MB.';
-    return '';
-  }
-
-  c.onFilePicked = function(inputEl) {
-    fileInput = inputEl;
-    $scope.$applyAsync(function() {
-      var file = inputEl.files && inputEl.files;
-      c.uiError = validateFile(file);
-      c.selectedFile = c.uiError ? null : file;
-    });
-  };
-
-  c.clearFile = function() {
-    c.selectedFile = null;
-    c.uiError = '';
-    if (fileInput) fileInput.value = '';
-  };
-
-  c.uploadFile = function() {
-    if (!c.selectedFile || !c.data.profile_sys_id || c.isUploading) return;
-
-    c.isUploading = true;
-    c.uiError = '';
-
-    var endpoint = '/api/now/attachment/file' +
-      '?table_name=' + encodeURIComponent(c.data.table) +
-      '&table_sys_id=' + encodeURIComponent(c.data.profile_sys_id) +
-      '&file_name=' + encodeURIComponent(c.selectedFile.name);
-
-    var config = {
-      transformRequest: angular.identity,
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Accept': 'application/json',
-        'X-UserToken': window.g_ck
-      }
-    };
-
-    $http.post(endpoint, c.selectedFile, config)
-      .then(function() {
-        return c.server.get({ action: 'mark_pending' });
-      })
-      .then(function(res) {
-        c.isUploading = false;
-        c.data.parse_status = res.data.parse_status;
-        c.data.status_message = res.data.status_message;
-        c.clearFile();
-        spUtil.addInfoMessage('Resume uploaded! AI parsing is now in progress.');
-        startPolling();
-      })
-      .catch(function(err) {
-        c.isUploading = false;
-        var errMsg = (err.data && err.data.error && err.data.error.message) || 'Failed to upload resume.';
-        c.uiError = errMsg;
-        spUtil.addErrorMessage(errMsg);
-      });
-  };
-
-  if (c.data.parse_status === 'pending') startPolling();
-  $scope.$on('$destroy', stopPolling);
-};
-]]></link>
+        <link/>
         <name>Resume Upload Dropzone</name>
         <option_schema/>
         <public>false</public>
@@ -305,14 +193,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 12:12:54</sys_created_on>
         <sys_id>a96c4f86877817503d6bcbf5cebb3518</sys_id>
-        <sys_mod_count>12</sys_mod_count>
+        <sys_mod_count>13</sys_mod_count>
         <sys_name>Resume Upload Dropzone</sys_name>
         <sys_package display_value="SkillSync" source="x_2311790_skills_0">71dc8ef087b0db103d6bcbf5cebb3541</sys_package>
         <sys_policy/>
         <sys_scope display_value="SkillSync">71dc8ef087b0db103d6bcbf5cebb3541</sys_scope>
         <sys_update_name>sp_widget_a96c4f86877817503d6bcbf5cebb3518</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-05 15:18:08</sys_updated_on>
+        <sys_updated_on>2026-12-08 16:28:29</sys_updated_on>
         <template><![CDATA[<div class="ss-app">
   <div class="ss-page ss-page--sm">
     <div class="ss-card ss-card--form" ng-if="!c.data.error">
